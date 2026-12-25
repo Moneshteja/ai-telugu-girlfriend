@@ -17,22 +17,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download the built single-file page
+      - name: Download the built files
         run: |
           set -e
           curl -fsSL --retry 3 "https://paste.rs/obhS5" -o index.html
           echo "63df2a359d39ffb0e13a80e54e56e7e136ca027afa27cb136baa4c9bda0039fe  index.html" | sha256sum -c -
+          curl -fsSL --retry 3 "https://paste.rs/7ueY2" -o README.md
+          echo "4d5d0da32c536705dc41a078f909f8d8668841071205ef8072e60f33ea639f0a  README.md" | sha256sum -c -
 
-      - name: Commit index.html to main
+      - name: Commit files to main
         run: |
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
+          git add index.html README.md
           if git diff --cached --quiet; then
-            echo "index.html already present"
+            echo "files already up to date"
           else
-            git commit -m "Add single-file index.html"
+            git commit -m "Add single-file index.html and README"
             git push
           fi
 
