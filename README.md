@@ -15,8 +15,9 @@ No build step. No dependencies. No API key. Just one `index.html`.
 - **3 language modes** — Tenglish (default), తెలుగు script, English mix. Switch from the row under the header.
 - **Quick-reply chips** — `Hi bangaram 💗`, `Nuvvu em chestunnav?`, `Naku bore kodtundi`, `Naku sad ga undi`, `Oka joke cheppu`, `Paata suggest cheyyi`, `Ninnu miss avuthunna`.
 - **Rule-based reply engine** — detects intent from English, Roman Telugu and Telugu-script keywords, with several varied replies for each intent:
-  greeting, how are you, sad/lonely, miss you, love, playful flirt, bored, joke, song/paata, food/biryani, "em chestunnav", tired/stress, good morning, good night, who are you, thanks, compliments, goodbye, plus warm fallbacks that ask about the day, food and mood. It never repeats the same reply twice in a row.
-- **localStorage memory** — chat history (with a **Clear** button), language mode, voice setting, and the user's name learned from `na peru <name>` (also "my name is …", "call me …", "nenu …").
+  greeting, how are you, sad/lonely, miss you, love, playful flirt, bored, joke, song/paata, food/biryani, already ate, "em chestunnav", tired/stress, office/college/exam, sick/fever, happy news, movie, angry, sorry, good morning, good night, who are you, thanks, compliments, goodbye.
+- **Context-aware replies** — Ananya follows your chat, not a fixed script. New topics (office, exam, fever, movie, good news, anger) get their own answers. Short replies like `ok`, `sare`, `avunu`, `hmm` are answered based on what she just said. When a message is unclear, she repeats a word you wrote (e.g. "'chennai' gurinchi cheppav... inka cheppu") instead of changing the subject. She never repeats the same reply twice in a row.
+- **localStorage memory** — chat history (with a **Clear** button), language mode, voice setting, and the user's name learned from `na peru <name>` (also "my name is …", "call me …", or a capitalised "Nenu Ravi").
 - **Voice replies (optional)** — speechSynthesis, toggled with the 🔊 button in the header. Uses a `te-IN` voice for Telugu / Tenglish and `en-IN` for English when the device has one.
 - **Time-aware opening greeting** — good morning, afternoon, evening or night, depending on the device clock.
 - **Privacy** — Ananya is a fictional adult AI companion. Everything stays in your browser; nothing is sent to any server.
@@ -77,6 +78,7 @@ Open `index.html` in any editor. Everything is in one file.
 - **Replies and keywords** — inside the `<script>` tag:
   - `REPLIES` holds every intent with `tg` (Tenglish), `te` (Telugu script) and `en` (English) versions. `{call}` becomes the user's name, or "bangaram".
   - `INTENTS` maps keywords to intents. Add a keyword to an existing list, or add a new intent.
+  - `FALLBACK_TOPIC` holds the topic-echo replies; `ACK_CONTEXT` holds the replies to short answers, one per last topic.
   - `NAME_REPLIES` and `OPENINGS` hold the name reply and the time-aware greetings.
 - **Look** — edit the CSS variables and colors in the `<style>` block at the top (header gradient, bubble colors, `.phone` width on desktop).
 - **Quick-reply chips** — edit or add `<button class="chip">` elements in `#chips`.
