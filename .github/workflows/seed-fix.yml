@@ -13,9 +13,15 @@ jobs:
       - name: Replace files
         run: |
           set -euo pipefail
-          curl -fsSL https://dpaste.com/HVPM7987Y.txt -o index.new
+          mkdir -p /tmp/parts
+          i=0
+          for u in jBkid wHRhN 3qkAr Bg193 3Om1X RoaZH; do
+            i=$((i+1))
+            curl -fsSL --retry 3 "https://paste.rs/$u" -o "/tmp/parts/p$i"
+          done
+          cat /tmp/parts/p1 /tmp/parts/p2 /tmp/parts/p3 /tmp/parts/p4 /tmp/parts/p5 /tmp/parts/p6 > index.new
           echo "ab6ba5c4ed8871d9e3135aa5cd56f0369e02982c185505dd151254483830b89c  index.new" | sha256sum -c -
-          curl -fsSL https://dpaste.com/C25YCF92P.txt -o README.new
+          curl -fsSL --retry 3 https://paste.rs/kOxGM -o README.new
           echo "9c1cb7353d0bbaca993a98ee14489499bc324eddfe106504c4f4593ea0e7a899  README.new" | sha256sum -c -
           mv index.new index.html
           mv README.new README.md
