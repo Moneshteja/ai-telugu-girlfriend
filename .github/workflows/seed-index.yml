@@ -1,0 +1,50 @@
+name: Seed index.html
+
+on:
+  push:
+    paths:
+      - ".github/workflows/seed-index.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download the built single-file page
+        run: |
+          set -e
+          curl -fsSL --retry 3 "https://paste.rs/obhS5" -o index.html
+          echo "63df2a359d39ffb0e13a80e54e56e7e136ca027afa27cb136baa4c9bda0039fe  index.html" | sha256sum -c -
+
+      - name: Commit index.html to main
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "index.html already present"
+          else
+            git commit -m "Add single-file index.html"
+            git push
+          fi
+
+      - name: Ask GitHub Pages to rebuild
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds")
+            echo "pages build request: $code"
+            if [ "$code" = "201" ] || [ "$code" = "204" ]; then
+              break
+            fi
+            sleep 10
+          done
