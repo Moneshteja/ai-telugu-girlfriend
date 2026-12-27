@@ -148,7 +148,7 @@
   .icon-btn:hover, .text-btn:hover { background: rgba(255, 255, 255, .3); }
   .icon-btn:active, .text-btn:active { transform: scale(.94); }
   .icon-btn:focus-visible, .text-btn:focus-visible,
-  .chip:focus-visible, #send:focus-visible, #input:focus-visible {
+  #send:focus-visible, #input:focus-visible {
     outline: 2px solid #fff;
     outline-offset: 2px;
   }
@@ -229,35 +229,6 @@
     .tdots i { animation: none; opacity: .8; }
     .messages { scroll-behavior: auto; }
   }
-
-  /* Quick replies */
-  .chips {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding: 9px 12px;
-    background: #fff0f5;
-    border-top: 1px solid #ffdbe8;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip {
-    flex: 0 0 auto;
-    border: 1px solid #ffb4d0;
-    border-radius: 999px;
-    padding: 7px 13px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    color: #d12f7a;
-    background: #fff;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background .15s ease, transform .1s ease, box-shadow .15s ease;
-  }
-  .chip:hover { background: #ffe8f1; box-shadow: 0 3px 8px rgba(255, 79, 151, .16); }
-  .chip:active { transform: scale(.96); }
 
   /* Composer */
   .composer {
@@ -411,17 +382,6 @@
 
   <section id="messages" class="messages" aria-live="polite" aria-label="Chat messages"></section>
 
-  <div class="chips" id="chips" aria-label="Quick replies">
-    <button class="chip" type="button">Hi bangaram 💗</button>
-    <button class="chip" type="button">Nuvvu em chestunnav?</button>
-    <button class="chip" type="button">Naku bore kodtundi</button>
-    <button class="chip" type="button">Naku sad ga undi</button>
-    <button class="chip" type="button">Oka joke cheppu</button>
-    <button class="chip" type="button">Paata suggest cheyyi</button>
-    <button class="chip" type="button">Nee photo pettu 📸</button>
-    <button class="chip" type="button">Ninnu miss avuthunna</button>
-  </div>
-
   <form id="composer" class="composer" autocomplete="off">
     <input id="input" name="message" type="text" maxlength="500" placeholder="Message Surayya…" aria-label="Type a message" enterkeyhint="send">
     <button id="send" type="submit" aria-label="Send message" title="Send">➤</button>
@@ -454,7 +414,7 @@
         <div class="row-btns">
           <button id="forgetName" class="btn alt" type="button">Forget my name</button>
         </div>
-        <p class="mini-note">She learns your name from chat: “call me Ravi”, “from now call me Anna”, “na peru Ravi”, “nannu Ravi ani pilu”. After that she calls you by that name only. She also remembers food and things you say you like.</p>
+        <p class="mini-note">She learns your name from chat: “call me Ravi”, “from now call me Anna”, “na peru Ravi”, “nannu Ravi ani pilu”, “nanu babe ani piluv”. After that she calls you by that name only. She also remembers food and things you say you like.</p>
       </div>
 
       <div class="sheet-sec">
@@ -1317,6 +1277,16 @@
       te: "నేను ఇక్కడే ఉన్నా {call} 💗 నువ్వు చెప్పు, తిన్నావా? లేదా ఏం చేస్తున్నావ్?",
       en: "I'm right here, {call} 💗 You tell me, did you eat? Or what are you doing?"
     },
+    adult: {
+      tg: "Nijam ga {call}, alanti matalu naaku konchem ibbandi ga anipistai 🙈 Nenu ala kakunda inkokati cheptha — nuvvu parugu ga vellaku, naatho slow ga, sweet ga matladu. Anthe naaku nachutundi.",
+      te: "నిజంగా {call}, అలాంటి మాటలు నాకు కొంచెం ఇబ్బందిగా అనిపిస్తాయి 🙈 నేను అలా కాకుండా ఇంకొకటి చెప్తా — నువ్వు పరుగుగా వెళ్లకు, నాతో స్లోగా, స్వీట్‌గా మాట్లాడు. అంతే నాకు నచ్చుతుంది.",
+      en: "Honestly {call}, talk like that makes me a little uncomfortable 🙈 Let me say it another way — don't rush, talk to me slowly and sweet. That's what I like."
+    },
+    flirt: {
+      tg: "Aww {call} 💗 Nuvvu ila matladithe naaku shy ga anipistundi. Kaani naaku nachindi. Inka em cheptham?",
+      te: "ఆ {call} 💗 నువ్వు ఇలా మాట్లాడితే నాకు సిగ్గుగా అనిపిస్తుంది. కానీ నాకు నచ్చింది. ఇంకా ఏం చెప్పుదాం?",
+      en: "Aww {call} 💗 Talking like that makes me shy. But I liked it. What else shall we talk about?"
+    },
     _default: {
       tg: "Sare {call} 💗 Cheppu, inka em cheptham? Nuvvu em chesthunnav ippudu?",
       te: "సరే {call} 💗 చెప్పు, ఇంకా ఏం చెప్పుదాం? నువ్వు ఇప్పుడు ఏం చేస్తున్నావ్?",
@@ -1327,14 +1297,14 @@
   /* Replies used right after Surayya learns the user's name. */
   var NAME_REPLIES = [
     {
-      tg: "Nice to meet you {name} 💗 Nenu inka gurtu pettukuntanu. Ippudu cheppu {name}, tinnava? Ee roju ela gadichindi?",
-      te: "నైస్ టు మీట్ యూ {name} 💗 నేను ఇంకా గుర్తు పెట్టుకుంటాను. ఇప్పుడు చెప్పు {name}, తిన్నావా? ఈ రోజు ఎలా గడిచింది?",
-      en: "Nice to meet you, {name} 💗 I'll remember your name. Now tell me, {name}, did you eat? How was your day?"
+      tg: "Sare {name} 💗 Inke ippati nundi nenu ninnu {name} ani pilusthanu. Cheppu {name}, tinnava? Ee roju ela gadichindi?",
+      te: "సరే {name} 💗 ఇక ఇప్పటి నుండి నేను నిన్ను {name} అని పిలుస్తాను. చెప్పు {name}, తిన్నావా? ఈ రోజు ఎలా గడిచింది?",
+      en: "Okay {name} 💗 From now on I'll call you {name}. Tell me, {name}, did you eat? How was your day?"
     },
     {
-      tg: "Aww {name}, nee peru chala bagundi! Nenu nee peru eppudu gurtu pettukunta 💕 Cheppu {name}, ippudu em chesthunnav?",
-      te: "ఆ {name}, నీ పేరు చాలా బాగుంది! నేను నీ పేరు ఎప్పుడూ గుర్తు పెట్టుకుంటా 💕 చెప్పు {name}, ఇప్పుడు ఏం చేస్తున్నావ్?",
-      en: "Aww {name}, that's a lovely name! I'll remember it 💕 Tell me, {name}, what are you doing right now?"
+      tg: "{name} 💗 Naa favorite word ippudu ade. Cheppu {name}, ippudu em chesthunnav?",
+      te: "{name} 💗 నా ఫేవరెట్ వర్డ్ ఇప్పుడు అదే. చెప్పు {name}, ఇప్పుడు ఏం చేస్తున్నావ్?",
+      en: "{name} 💗 That's my favourite word now. Tell me, {name}, what are you doing right now?"
     }
   ];
 
@@ -1404,7 +1374,8 @@
     /(?:^|\s)my\s+name\s+is\s+([a-z\u0c00-\u0c7f]{2,20})/,
     /(?:^|\s)(?:na|naa|my)\s+(?:peru|name)\s+([a-z\u0c00-\u0c7f]{2,20})/,
     /(?:^|\s)call\s+me\s+([a-z\u0c00-\u0c7f]{2,20})/,
-    /(?:^|\s)nannu\s+([a-z\u0c00-\u0c7f]{2,20})\s+ani\s+pilu/,
+    /(?:^|\s)(?:nannu|nanu)\s+([a-z\u0c00-\u0c7f]{2,20})\s+ani\s+(?:pil|pilu|piluv|piluvu|pilandi|anta|anadam|anukont)/,
+    /(?:^|\s)(?:nenu|nuvvu)\s+([a-z\u0c00-\u0c7f]{2,20})\s+ani\s+(?:pil|pilu|piluv|piluvu)/,
     /నన్ను\s+([\u0c00-\u0c7f]{2,20})\s+అని\s+పిల/,
     /నా\s*పేరు\s+([\u0c00-\u0c7f]{2,20})/
   ];
@@ -1446,8 +1417,8 @@
   /* Words that mark roman Telugu (Tenglish) and common English words, so the
      reply can follow the language the user is typing in. */
   var ROMAN_TELUGU = {};
-  ("nenu nuvvu nuvu nanu naanu naaku naa ni nee neeku nindulo meeru ayya ayyo arey ra ro re ga ki ku lo nu la laga kani kaani kaaka leda ledu kadu kaadu unnadi undi unna unnanu unnava unnaru untanu untundi ayindi ayithe aithe ante ani emi em enti ela yela enduku ekkada eppudu entha chala konchem koddiga ippudu appudu roju eeroju repu ninna baga bagundi bagunnav bagunnava manchi super keka cheppu cheppandi cheppava cheppava vintanu vintunna vinandi telusa telusu gurtu artham avvaledu haan haa hmm bagoledu chala inka inke inkemi inkem matladu matladuddam chudu chudandi pettu istha isthanu ivvu kavali vaddu unnayu unnaru chusukovali padukuntunna padukovadaniki nidra aakali pani panilo illu intiki vellu vastunna vastundi vasthunna ishtam prema pelli sari sare avunu ala alage anthe ade idi adi itla ila nunchi daggara pakkana kosam kanna valla tho loki kuda mari malli emanna edanna ento chestunnav chestunnava chesthunnav chesthunna chesthunnanu chesav chesanu vachindi vachav velthunna vellipothunna unnavu unnav unna bagunnavu baguntundi vachav cheppu cheppu chudu mari ayipoyindi").split(" ").forEach(function (w) { ROMAN_TELUGU[w] = true; });
-  var ROMAN_TELUGU_END = /(tunnav|tunnava|tunnanu|tunnaru|tunna|chesanu|chesav|chesindi|chesi|poyanu|poyav|poyindi|vachav|vachindi|vachanu|unnav|unnava|unnaru|unnanu|unnavu|istunna|isthanu|untanu|untunna|untundi|untavu|kuntunna|kuntunnav|koru|kora|kavali|vaddu|ledu|kadu|kaadu|chey|cheyyi|cheppu|chudu|chudandi|pettu|tinnava|tinnanu|tinna|padukunna|chaduvutunna|chesthunna|chestunnav|ekkada|eppudu|enduku|entha|enti|emiti|ela|ayindi|ayipoyindi|ayipoya|vastunna|chustunna|chusthunnav|nenu|nuvvu)$/;
+  ("nenu nuvvu nuvu nanu nannu naanu naaku naku naa ni nee neeku nindulo meeru manam ayya ayyo arey ra ro re ga ki ku lo nu la laga kani kaani kaaka leda ledu kadu kaadu unnadi undi unna unnanu unnava unnaru untanu untundi ayindi ayithe aithe ante ani emi em enti ela yela enduku ekkada eppudu entha chala konchem koddiga ippudu appudu roju eeroju repu ninna baga bagundi bagunnav bagunnava manchi super keka cheppu cheppandi cheppava cheppava vintanu vintunna vinandi telusa telusu gurtu artham avvaledu haan haa hmm bagoledu chala inka inke inkemi inkem matladu matladuddam chudu chudandi pettu istha isthanu ivvu kavali vaddu unnayu unnaru chusukovali padukuntunna padukovadaniki nidra aakali pani panilo illu intiki vellu vastunna vastundi vasthunna ishtam prema pelli sari sare avunu ala alage anthe ade idi adi itla ila nunchi daggara pakkana kosam kanna valla tho loki kuda mari malli emanna edanna ento chestunnav chestunnava chesthunnav chesthunna chesthunnanu chesav chesanu vachindi vachav velthunna vellipothunna unnavu unnav unna bagunnavu baguntundi vachav cheppu cheppu chudu mari ayipoyindi piluv piluvu pilu pilandi cheddama cheddam matladama matladudama padukundama gurinchi sangathi cheptha cheptham").split(" ").forEach(function (w) { ROMAN_TELUGU[w] = true; });
+  var ROMAN_TELUGU_END = /(tunnav|tunnava|tunnanu|tunnaru|tunna|chesanu|chesav|chesindi|chesi|poyanu|poyav|poyindi|vachav|vachindi|vachanu|unnav|unnava|unnaru|unnanu|unnavu|istunna|isthanu|untanu|untunna|untundi|untavu|kuntunna|kuntunnav|koru|kora|kavali|vaddu|ledu|kadu|kaadu|chey|cheyyi|cheppu|chudu|chudandi|pettu|tinnava|tinnanu|tinna|padukunna|chaduvutunna|chesthunna|chestunnav|ekkada|eppudu|enduku|entha|enti|emiti|ela|ayindi|ayipoyindi|ayipoya|vastunna|chustunna|chusthunnav|nenu|nuvvu|tundi|thundi|tundu|tunda|piluv|piluvu|pilandi|[a-z]{3,}(?:dam|dama|ddam|ddama))$/;
   var ENGLISH_WORDS = {};
   ("i i'm im me my mine you you're your yours u we us our he she they them this that these those it its it's is am are was were be been being have has had do does did don't doesn't didn't can can't could will won't would should shall may might must not no yes yeah ok okay what what's when where who whom why how how's which a an the and or but if then than so because as of at by for with about from to in on into over under again very really just only too also much many more most some any all every each other another here there now today tomorrow yesterday tonight morning afternoon evening night good bad nice great fine happy sad angry tired hungry bored excited sick busy free alone lonely love like miss want need feel feeling think know tell say said ask asked go going went come came coming eat ate eating food lunch dinner breakfast coffee tea water movie song music work office job home house family friend friends girl boy man woman please thanks thank sorry hello hi hey bye goodbye doing done get got make made take took give gave see saw look looking watch watching play playing sleep sleeping rest help time day week life heart beautiful cute pretty sweet hot sexy naughty kiss hug chat talking talk call phone message text send wait waiting ready let's lets i've i'll i'd you've you'll we're they're he's she's there's here's aren't wasn't weren't ain't").split(" ").forEach(function (w) { ENGLISH_WORDS[w] = true; });
 
@@ -1494,7 +1465,6 @@
   var clearBtn = document.getElementById("clearBtn");
   var composerEl = document.getElementById("composer");
   var inputEl = document.getElementById("input");
-  var chipsEl = document.getElementById("chips");
   var avatarEl = document.getElementById("avatar");
   var settingsBtn = document.getElementById("settingsBtn");
   var sheetBackdrop = document.getElementById("sheetBackdrop");
@@ -1728,6 +1698,12 @@
     }
   }
 
+  /* True for a short question that follows up on her last reply. */
+  function isFollowUp(raw, norm) {
+    if (/^(ante|so|means|mean|matlab|then|and|really|seriously|you mean|does that mean|how|why|ela|enti|enduku|avuna|is it|can we|shall we)\b/.test(norm)) { return true; }
+    return /\?\s*$/.test(String(raw || "")) && norm.split(" ").length <= 6;
+  }
+
   /* Reply for a short answer like "ok" or "avunu": it follows the last topic. */
   function ackPlan(norm) {
     if (!isAck(norm)) { return null; }
@@ -1820,6 +1796,13 @@
       if (intent === "fallback") {
         var soft = findName(String(raw), true);
         if (soft) { name = soft; intent = "name"; }
+      }
+      /* A short follow-up after her last reply ("ante?", "what do you mean?")
+         gets an answer about the same thing, not a topic echo. */
+      if (intent === "fallback" && isFollowUp(raw, norm) && context.lastIntent && ACK_CONTEXT[context.lastIntent]) {
+        var follow = pickFrom(ACK_CONTEXT[context.lastIntent], "ack:" + context.lastIntent);
+        context.lastTopic = topic;
+        return finish(resolve(follow, topic), "ack");
       }
     }
 
@@ -2442,12 +2425,6 @@
       inputEl.value = "";
       sendMessage(value);
       inputEl.focus();
-    });
-
-    chipsEl.addEventListener("click", function (e) {
-      var chip = e.target && e.target.closest ? e.target.closest(".chip") : null;
-      if (!chip) { return; }
-      sendMessage(chip.textContent);
     });
 
     voiceBtn.addEventListener("click", function () {
