@@ -148,39 +148,10 @@
   .icon-btn:hover, .text-btn:hover { background: rgba(255, 255, 255, .3); }
   .icon-btn:active, .text-btn:active { transform: scale(.94); }
   .icon-btn:focus-visible, .text-btn:focus-visible,
-  .mode-btn:focus-visible, .chip:focus-visible, #send:focus-visible, #input:focus-visible {
+  .chip:focus-visible, #send:focus-visible, #input:focus-visible {
     outline: 2px solid #fff;
     outline-offset: 2px;
   }
-
-  /* Language modes */
-  .modes {
-    display: flex;
-    gap: 6px;
-    padding: 8px 12px;
-    background: #ffe3ee;
-    border-bottom: 1px solid #ffd0e2;
-  }
-  .mode-btn {
-    flex: 1 1 0;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    padding: 7px 6px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    color: #c22a72;
-    background: rgba(255, 255, 255, .55);
-    cursor: pointer;
-    transition: background .15s ease, color .15s ease, transform .1s ease;
-  }
-  .mode-btn:active { transform: scale(.97); }
-  .mode-btn.active {
-    background: linear-gradient(135deg, #ff4f97, #ff74b2);
-    color: #fff;
-    box-shadow: 0 3px 10px rgba(255, 79, 151, .3);
-  }
-  .mode-btn:focus-visible { outline-color: #e0357e; }
 
   /* Messages */
   .messages {
@@ -438,13 +409,6 @@
     </div>
   </header>
 
-  <nav class="modes" id="modes" aria-label="Language mode">
-    <button class="mode-btn" type="button" data-mode="auto" aria-pressed="true" title="Follow the language I type">Auto</button>
-    <button class="mode-btn" type="button" data-mode="tenglish" aria-pressed="false">Tenglish</button>
-    <button class="mode-btn" type="button" data-mode="telugu" aria-pressed="false">తెలుగు</button>
-    <button class="mode-btn" type="button" data-mode="english" aria-pressed="false">English</button>
-  </nav>
-
   <section id="messages" class="messages" aria-live="polite" aria-label="Chat messages"></section>
 
   <div class="chips" id="chips" aria-label="Quick replies">
@@ -481,7 +445,7 @@
           <button id="resetPrompt" class="btn alt" type="button">Default</button>
           <span id="promptSaved" class="mini-note" aria-live="polite"></span>
         </div>
-        <p class="mini-note">Examples: “Be playful and short”, “Speak in Telugu”, “Call me Anna from now”, “No emoji”, “Be caring and ask about my food”. If the prompt names a language, it overrides the language buttons.</p>
+        <p class="mini-note">Examples: “Be playful and short”, “Speak in Telugu”, “Call me Anna from now”, “No emoji”, “Be caring and ask about my food”. If the prompt names a language, it overrides the language you type in.</p>
       </div>
 
       <div class="sheet-sec">
@@ -1526,7 +1490,6 @@
    * ------------------------------------------------------------------ */
   var messagesEl = document.getElementById("messages");
   var statusEl = document.getElementById("status");
-  var modeBtns = Array.prototype.slice.call(document.querySelectorAll(".mode-btn"));
   var voiceBtn = document.getElementById("voiceBtn");
   var clearBtn = document.getElementById("clearBtn");
   var composerEl = document.getElementById("composer");
@@ -1548,7 +1511,7 @@
   var tgStatusEl = document.getElementById("tgStatus");
   var tgBadgeEl = document.getElementById("tgBadge");
 
-  var settings = { mode: "auto", modePinned: false, voice: false, name: "", likes: [], behaviour: DEFAULT_BEHAVIOUR, tgToken: "", tgBot: "", tgPhoto: "", photoIdx: 0 };
+  var settings = { voice: false, name: "", likes: [], behaviour: DEFAULT_BEHAVIOUR, tgToken: "", tgBot: "", tgPhoto: "", photoIdx: 0 };
   var history = [];
   var queue = [];
   var busy = false;
@@ -1693,12 +1656,11 @@
     return parseBehaviour(settings.behaviour || DEFAULT_BEHAVIOUR);
   }
 
-  /* Reply language: the behaviour prompt wins when it names one, then a language
-     button picked by the user (not Auto), then the language the user is typing. */
+  /* Reply language: the behaviour prompt wins when it names one, then the
+     language the user is typing, then Tenglish. */
   function activeMode() {
     var lang = behaviour().lang;
     if (lang && MODE_KEY[lang]) { return lang; }
-    if (settings.mode && settings.mode !== "auto" && MODE_KEY[settings.mode]) { return settings.mode; }
     if (context.lastLang && MODE_KEY[context.lastLang]) { return context.lastLang; }
     return "tenglish";
   }
@@ -2428,14 +2390,6 @@
   /* ------------------------------------------------------------------ *
    *  UI wiring
    * ------------------------------------------------------------------ */
-  function applyModeUI() {
-    modeBtns.forEach(function (btn) {
-      var on = btn.getAttribute("data-mode") === settings.mode;
-      btn.classList.toggle("active", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-  }
-
   function refreshLearned() {
     if (!learnedBox) { return; }
     var b = behaviour();
@@ -2443,7 +2397,7 @@
     parts.push("Calls you: " + (settings.name ? settings.name : "no name yet"));
     if (settings.likes.length) { parts.push("You like: " + settings.likes.join(", ")); }
     var toneText = b.tone + (b.short ? ", short replies" : "") + (b.long ? ", long replies" : "") +
-      (b.lang ? ", language: " + b.lang : ", language: " + (settings.mode === "auto" ? "follows your chat" : settings.mode)) + (b.noEmoji ? ", no emoji" : "");
+      (b.lang ? ", language: " + b.lang : ", language: follows your chat") + (b.noEmoji ? ", no emoji" : "");
     parts.push("Tone: " + toneText);
     learnedBox.textContent = parts.join(" · ");
   }
@@ -2496,18 +2450,6 @@
       sendMessage(chip.textContent);
     });
 
-    modeBtns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var mode = btn.getAttribute("data-mode");
-        if (mode !== "auto" && !MODE_KEY[mode]) { return; }
-        if (mode === settings.mode) { return; }
-        settings.mode = mode;
-        settings.modePinned = mode !== "auto";
-        saveSettings();
-        applyModeUI();
-      });
-    });
-
     voiceBtn.addEventListener("click", function () {
       settings.voice = !settings.voice;
       saveSettings();
@@ -2554,10 +2496,7 @@
 
   function init() {
     var saved = loadSettings();
-    /* Auto follows the user's language. An old saved mode that no button click
-       pinned (the old fixed "tenglish" default) moves to Auto. */
-    settings.mode = (saved.modePinned === true && saved.mode !== "auto" && MODE_KEY[saved.mode]) ? saved.mode : "auto";
-    settings.modePinned = settings.mode !== "auto";
+    /* Old saved language choices are ignored: she always follows your typing. */
     settings.voice = saved.voice === true;
     settings.name = typeof saved.name === "string" ? saved.name : "";
     settings.likes = Array.isArray(saved.likes) ? saved.likes.filter(function (x) { return typeof x === "string"; }).slice(0, 12) : [];
@@ -2579,7 +2518,6 @@
     showAvatar();
 
     setStatusOnline();
-    applyModeUI();
     applyVoiceUI();
     refreshLearned();
     bindEvents();

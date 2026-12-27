@@ -12,17 +12,16 @@ No build step. No dependencies. No server. Just one `index.html`.
 
 - **Chat UI** — pink gradient header with Surayya's photo, "Surayya 💗", "online • Hyderabad nunchi" status, pink chat bubbles and timestamps. Full-screen on mobile, soft pink card on desktop.
 - **Typing indicator** — "Surayya typing…" with a natural, reply-length based delay.
-- **3 language modes** — Tenglish (default), తెలుగు script, English mix. Switch from the row under the header.
 - **Quick-reply chips** — `Hi bangaram 💗`, `Nuvvu em chestunnav?`, `Naku bore kodtundi`, `Naku sad ga undi`, `Oka joke cheppu`, `Paata suggest cheyyi`, `Nee photo pettu 📸`, `Ninnu miss avuthunna`.
 - **Rule-based reply engine** — detects intent from English, Roman Telugu and Telugu-script keywords, with several varied replies for each intent: greeting, how are you, sad, miss you, love, playful flirt, bored, joke, song, food, already ate, busy/office, sick, happy news, movie, angry, sorry, doing, tired, good morning, good night, who are you, thanks, compliments, goodbye, **photo/selfie**.
 - **Context-aware replies** — Surayya follows your chat. Short replies like `ok`, `sare`, `avunu`, `hmm` are answered based on what she just said. Unclear messages repeat a word you wrote instead of changing the subject. She never repeats the same reply twice in a row.
-- **Language that follows you** — **Auto** is the default mode. She replies in the style you type: English → English, Tenglish → Tenglish, Telugu script → Telugu, and she switches when you switch. Very short messages get short replies. The **Tenglish**, **తెలుగు** and **English** buttons pin one language; press **Auto** to follow your chat again. A language named in the behaviour prompt still wins.
+- **Language that follows you** — she replies in the style you type: English → English, Tenglish → Tenglish, Telugu script → Telugu, and she switches when you switch. Very short messages get short replies. There are no language buttons. A language named in the behaviour prompt still wins.
 - **Warm, varied replies** — every intent has several replies, never the same one twice in a row. Flirty messages (kiss, hug, romantic) and adult/sexual messages each have their own set of natural replies: playful, shy, caring or a gentle boundary, always clean and using your name.
 - **Name learning** — say `call me Ravi`, `from now call me Anna`, `na peru Ravi`, `nannu Chintu ani pilu`, `నా పేరు రవి`, `my name is Ravi`, or a capitalised `Nenu Ravi`. After that **every reply calls you by that name only** (never "bangaram"). Places like "nenu chennai lo unna" do not change your name. She also remembers things you say you like (`I like biryani`, `naaku tea ishtam`).
 - **Behaviour prompt (editable)** — open **⚙ Setup** in the header. The default prompt is a normal, sweet tone. Change it any time; she uses it from the next reply:
   - Tone: `normal`, `sweet`, `romantic`, `playful`, `caring`
   - Length: `short` / `brief` / `one line`, or `long` / `detailed`
-  - Language: `Speak in Telugu`, `Speak in English`, `Talk in Tenglish` (overrides the mode buttons)
+  - Language: `Speak in Telugu`, `Speak in English`, `Talk in Tenglish` (overrides the language you type in)
   - Call name: `Call me Anna from now`
   - `No emoji`
   - **Default** button restores the default prompt.
@@ -109,7 +108,7 @@ Open `index.html` in any editor. Everything is in one file.
 
 - **Replies and keywords** — inside the `<script>` tag:
   - `REPLIES` holds every intent with `tg` (Tenglish), `te` (Telugu script) and `en` (English) versions. `{call}` becomes your learned name, or "bangaram". `adult` holds the replies to sexual messages (tease, shy, warm, clean); `flirt` holds kiss/hug/romantic lines.
-  - `detectLang` picks the reply language from the user's message when the mode is **Auto**; `ROMAN_TELUGU` and `ENGLISH_WORDS` are the word lists it uses. `settings.mode` is `auto` or a pinned mode (`tenglish`, `telugu`, `english`).
+  - `detectLang` picks the reply language from the user's message; `ROMAN_TELUGU` and `ENGLISH_WORDS` are the word lists it uses. She follows the language you type in, unless the behaviour prompt names one.
   - `INTENTS` maps keywords to intents. Add a keyword to an existing list, or add a new intent.
   - `FALLBACK_TOPIC` holds the topic-echo replies; `ACK_CONTEXT` holds the replies to short answers, one per last topic.
   - `NAME_REPLIES` and `OPENINGS` hold the name reply and the time-aware greetings.
