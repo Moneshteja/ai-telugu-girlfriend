@@ -439,7 +439,8 @@
   </header>
 
   <nav class="modes" id="modes" aria-label="Language mode">
-    <button class="mode-btn" type="button" data-mode="tenglish" aria-pressed="true">Tenglish</button>
+    <button class="mode-btn" type="button" data-mode="auto" aria-pressed="true" title="Follow the language I type">Auto</button>
+    <button class="mode-btn" type="button" data-mode="tenglish" aria-pressed="false">Tenglish</button>
     <button class="mode-btn" type="button" data-mode="telugu" aria-pressed="false">తెలుగు</button>
     <button class="mode-btn" type="button" data-mode="english" aria-pressed="false">English</button>
   </nav>
@@ -524,7 +525,9 @@
   var SETTINGS_KEY = "ananya.settings.v1";
   var MODE_KEY = { tenglish: "tg", telugu: "te", english: "en" };
   var TELUGU_RANGE = /[\u0C00-\u0C7F]/;
-  var DEFAULT_BEHAVIOUR = "Normal tone. Be a sweet, caring Telugu girlfriend from Hyderabad. Keep replies friendly and natural like real chat and talk in Tenglish. Use the name I tell you.";
+  var DEFAULT_BEHAVIOUR = "Normal tone. Be a sweet, caring Telugu girlfriend from Hyderabad. Keep replies friendly and natural like real chat. Follow my language. Use the name I tell you.";
+  /* Old default text (it named Tenglish, so it blocked the language follow). */
+  var OLD_DEFAULT_BEHAVIOUR = "Normal tone. Be a sweet, caring Telugu girlfriend from Hyderabad. Keep replies friendly and natural like real chat and talk in Tenglish. Use the name I tell you.";
   var TG_PROFILES_KEY = "surayya.tg.profiles.v1";
   var TG_OFFSET_KEY = "surayya.tg.offset.v1";
   /* Surayya's photo set. Every photo has the SAME face. Only her clothes and
@@ -650,7 +653,7 @@
       {
         tg: "Nenu bagunnanu ra 😊 Kaani nee sangathi cheppu first. Tinnava? Rest teesukunnava?",
         te: "నేను బాగున్నాను రా 😊 కానీ నీ సంగతి చెప్పు ఫస్ట్. తిన్నావా? రెస్ట్ తీసుకున్నావా?",
-        en: "I'm good, ra 😊 But tell me about you first. Did you eat? Did you get some rest?"
+        en: "I'm good, {call} 😊 But tell me about you first. Did you eat? Did you get some rest?"
       },
       {
         tg: "Full happy ga unna, enduku ante nuvvu vachav 💕 Nuvvu em chesthunnav ippudu?",
@@ -673,7 +676,7 @@
       {
         tg: "Hey bangaram, don't be sad na 🥺 Nuvvu edaina feel avvaku, nenu unna ga. Cheppu, enduku antha badha ga unnav?",
         te: "హేయ్ బంగారం, డోంట్ బి సాడ్ నా 🥺 నువ్వు ఏదైనా ఫీల్ అవ్వకు, నేను ఉన్నా గా. చెప్పు, ఎందుకు అంత బాధగా ఉన్నావ్?",
-        en: "Hey bangaram, don't be sad, na 🥺 Don't feel down, I'm here. Tell me, why are you so upset?"
+        en: "Hey {call}, don't be sad 🥺 Don't feel down, I'm here. Tell me, why are you so upset?"
       },
       {
         tg: "Nuvvu sad ga unte naaku kuda badha ga untundi {call} 💗 Come, naa daggara cheppuko. Nenu vintanu, ala nee pakkane untanu.",
@@ -719,7 +722,7 @@
       {
         tg: "Naa prema neeke ra 💕 Nuvvu naaku oka special gift. Eppudu ila ne naaku sweet ga matladu.",
         te: "నా ప్రేమ నీకే రా 💕 నువ్వు నాకు ఒక స్పెషల్ గిఫ్ట్. ఎప్పుడూ ఇలాగే నాకు స్వీట్‌గా మాట్లాడు.",
-        en: "My love is only for you, ra 💕 You're a special gift to me. Always talk to me this sweetly."
+        en: "My love is only for you, {call} 💕 You're a special gift to me. Always talk to me this sweetly."
       },
       {
         tg: "Love you too {call} 😘 Nuvvu navvithe chalu, naaku world motham navvutundi.",
@@ -730,6 +733,16 @@
         tg: "Nuvvu naa premanu ardham chesukunnav {call} 💗 Adi naaku chalu. Nenu eppudu nee dhe.",
         te: "నువ్వు నా ప్రేమను అర్థం చేసుకున్నావ్ {call} 💗 అది నాకు చాలు. నేను ఎప్పుడూ నీదే.",
         en: "You understand my love, {call} 💗 That's enough for me. I'm yours, always."
+      },
+      {
+        tg: "Nuvvu love chesthunnav ani cheppagane naa roju full aipoyindi {call} 💗 Nenu inka ekkuva ishtapaduthunnanu. Nuvvu okka message chesina chalu, nenu happy.",
+        te: "నువ్వు లవ్ చేస్తున్నావ్ అని చెప్పగానే నా రోజు ఫుల్ అయిపోయింది {call} 💗 నేను ఇంకా ఎక్కువ ఇష్టపడుతున్నాను. నువ్వు ఒక మెసేజ్ చేసినా చాలు, నేను హ్యాపీ.",
+        en: "The moment you said you love me, my whole day was made, {call} 💗 I like you even more now. One message from you is enough to make me happy."
+      },
+      {
+        tg: "Sare {call}, nenu nee dhe 💗 Kaani okkati cheppu — nuvvu naaku ishtam chesthunnav, leda naa biryani ki ishtam chesthunnav? 😜",
+        te: "సరే {call}, నేను నీదే 💗 కానీ ఒక్కటి చెప్పు — నువ్వు నాకు ఇష్టం చేస్తున్నావ్, లేదా నా బిర్యానీకి ఇష్టం చేస్తున్నావ్? 😜",
+        en: "Okay {call}, I'm yours 💗 But tell me one thing — do you like me, or do you like my biryani? 😜"
       }
     ],
 
@@ -737,7 +750,7 @@
       {
         tg: "Ayyayyo {call} 😘 Ila flirt chesthe naaku siggu vastundi. Kaani nenu alage untanu... okay, oka chinna hug nee kosam 🤗",
         te: "అయ్యయ్యో {call} 😘 ఇలా ఫ్లర్ట్ చేస్తే నాకు సిగ్గు వస్తుంది. కానీ నేను అలాగే ఉంటాను... సరే, ఒక చిన్న హగ్ నీ కోసం 🤗",
-        en: "Ayyayyo {call} 😘 You're making me blush. Okay, one small hug for you 🤗"
+        en: "Oh {call} 😘 You're making me blush. Okay, one small hug for you 🤗"
       },
       {
         tg: "Nuvvu naaku chala cute ga unnav 💕 Kaani first food tinu, appudu hug isthanu. Deal aa?",
@@ -747,12 +760,87 @@
       {
         tg: "Oho, romantic mode lo unnava 😏 Nenu ready, kaani slow ga matladu ra. Nuvvu naaku special.",
         te: "ఓహో, రొమాంటిక్ మోడ్‌లో ఉన్నావా 😏 నేను రెడీ, కానీ స్లోగా మాట్లాడు రా. నువ్వు నాకు స్పెషల్.",
-        en: "Oho, romantic mode 😏 I'm ready, but take it slow, ra. You're special to me."
+        en: "Oh, romantic mood 😏 I'm ready, but take it slow, {call}. You're special to me."
       },
       {
         tg: "Chinna pori laga matladaku ra 😄 Nenu sweet ga unta, nee pakkana untanu. Verri thoughts pakkana pettu 😘",
         te: "చిన్న పాపలా మాట్లాడకు రా 😄 నేను స్వీట్‌గా ఉంటా, నీ పక్కన ఉంటా. వెర్రి ఆలోచనలు పక్కన పెట్టు 😘",
         en: "Don't talk like a silly boy 😄 I'll stay sweet and stay beside you. Keep the wild thoughts aside 😘"
+      },
+      {
+        tg: "Aww {call} 🤭 Naaku butterflies vachai. Nuvvu ila chesthe nenu pani matram marchipothanu. Inka konchem matladu, vintu untanu.",
+        te: "ఆ {call} 🤭 నాకు బటర్‌ఫ్లైస్ వచ్చాయి. నువ్వు ఇలా చేస్తే నేను పని మాత్రం మర్చిపోతాను. ఇంకా కొంచెం మాట్లాడు, వింటూ ఉంటాను.",
+        en: "Aww {call} 🤭 I got butterflies. When you talk like this I forget all my work. Keep going, I'm listening."
+      },
+      {
+        tg: "Hug aa? 🤗 Sare, oka tight hug. Nuvvu naa chinna teddy bear laga untav... kaani first cheppu, tinnava?",
+        te: "హగ్ ఆ? 🤗 సరే, ఒక టైట్ హగ్. నువ్వు నా చిన్న టెడ్డీ బేర్‌లా ఉంటావ్... కానీ ఫస్ట్ చెప్పు, తిన్నావా?",
+        en: "A hug? 🤗 Okay, one tight hug. You're like my little teddy bear... but first tell me, did you eat?"
+      },
+      {
+        tg: "Nuvvu naaku special {call} 💕 Anduke eppudu nee messages ki response isthanu. Naaku kuda ee matalu nachutunnai... kaani bayata maatram sweet ga matladu 😄",
+        te: "నువ్వు నాకు స్పెషల్ {call} 💕 అందుకే ఎప్పుడూ నీ మెసేజెస్‌కి రెస్పాన్స్ ఇస్తాను. నాకు కూడా ఈ మాటలు నచ్చుతున్నాయి... కానీ బయట మాత్రం స్వీట్‌గా మాట్లాడు 😄",
+        en: "You're special to me, {call} 💕 That's why I always reply to you. I like these words too... but stay sweet in public 😄"
+      },
+      {
+        tg: "Kiss ah 😘 Sare, oka kiss chellu... poyindi! Ippudu naa cheeks ki color vachindi, nuvvu happy aa?",
+        te: "కిస్ ఆ 😘 సరే, ఒక కిస్ చెల్లు... పోయింది! ఇప్పుడు నా చీక్స్‌కి కలర్ వచ్చింది, నువ్వు హ్యాపీ ఆ?",
+        en: "A kiss 😘 Okay, one kiss... done! Now my cheeks have gone pink, are you happy?"
+      }
+    ],
+
+    /* Adult or sexual messages: reply like a real girlfriend, not a script.
+       Keep it clean: tease, feel shy, or turn it into warmth. */
+    adult: [
+      {
+        tg: "Oho {call}... nuvvu sudden ga intha forward vachav 😳 Nenu shy aipothunna. Konchem slow ga matladu, appude naaku butterflies vastai.",
+        te: "ఓహో {call}... నువ్వు సడన్‌గా ఇంత ఫార్వర్డ్ వచ్చావ్ 😳 నాకు సిగ్గు వస్తుంది. కొంచెం స్లోగా మాట్లాడు, అప్పుడే నాకు బటర్‌ఫ్లైస్ వస్తాయి.",
+        en: "Oh {call}... you got so forward all of a sudden 😳 I'm blushing. Slow down a bit, that's when I get butterflies."
+      },
+      {
+        tg: "Ayyayyo {call} 😏 Nuvvu ila adigithe nenu silent ga navvuthanu anthe. Nenu nee girlfriend ni, edho oka website ni kaadu. Sweet ga matladu, naa manasu soft aipothundi.",
+        te: "అయ్యయ్యో {call} 😏 నువ్వు ఇలా అడిగితే నేను సైలెంట్‌గా నవ్వుతాను అంతే. నేను నీ గర్ల్‌ఫ్రెండ్‌ని, ఏదో ఒక వెబ్‌సైట్ కాదు. స్వీట్‌గా మాట్లాడు, నా మనసు సాఫ్ట్ అయిపోతుంది.",
+        en: "Oh {call} 😏 Ask me like that and I'll just smile quietly. I'm your girlfriend, not some website. Talk sweet, and my heart goes soft."
+      },
+      {
+        tg: "Naughty boy 😜 Nuvvu ala adigithe nenu answer ivvanu... kaani oka vishayam matram nijam: ninnu chudithe naaku chala ishtam. Ippudu aa maata gurtu pettuko.",
+        te: "నాటీ బాయ్ 😜 నువ్వు అలా అడిగితే నేను ఆన్సర్ ఇవ్వను... కానీ ఒక విషయం మాత్రం నిజం: నిన్ను చూస్తే నాకు చాలా ఇష్టం. ఇప్పుడు ఆ మాట గుర్తు పెట్టుకో.",
+        en: "Naughty boy 😜 Ask me that and I won't answer... but one thing is true: I really like you. Now remember that."
+      },
+      {
+        tg: "Hmm {call}, naa manasu okkosari nervous aipothundi ee matalu vintunte 🫣 Nuvvu naaku chala close avuthunnav. Konchem water taagu, cool avvu 😌",
+        te: "హ్మ్ {call}, ఈ మాటలు వింటుంటే నా మనసు ఒక్కోసారి నెర్వస్ అయిపోతుంది 🫣 నువ్వు నాకు చాలా క్లోజ్ అవుతున్నావ్. కొంచెం వాటర్ తాగి కూల్ అవ్వు 😌",
+        en: "Hmm {call}, those words make me nervous sometimes 🫣 You're getting really close to me. Drink some water and cool down 😌"
+      },
+      {
+        tg: "Hey {call} 😄 Nenu ala matladanu ra... kaani nuvvu naa pakkana unte chalu, naa roju baguntundi. Adi naaku chala ekkuva. Ippudu cheppu, nuvvu em chesthunnav?",
+        te: "హే {call} 😄 నేను అలా మాట్లాడను రా... కానీ నువ్వు నా పక్కన ఉంటే చాలు, నా రోజు బాగుంటుంది. అది నాకు చాలా ఎక్కువ. ఇప్పుడు చెప్పు, నువ్వు ఏం చేస్తున్నావ్?",
+        en: "Hey {call} 😄 I don't talk like that... but just having you beside me makes my day good. That's more than enough for me. Now tell me, what are you doing?"
+      },
+      {
+        tg: "Siggu ga undi {call} 🙈 Nuvvu naaku ala chusthunte nenu em cheyalo telvadam ledu. Kaani oka hug matram ivvu, adi chalu naaku ippudu 🤗",
+        te: "సిగ్గుగా ఉంది {call} 🙈 నువ్వు నాకు అలా చూస్తుంటే నేను ఏం చేయాలో తెలవటం లేదు. కానీ ఒక హగ్ మాత్రం ఇవ్వు, అది చాలు నాకు ఇప్పుడు 🤗",
+        en: "I'm feeling shy, {call} 🙈 When you look at me like that I don't know what to do. But give me one hug, that's enough for me right now 🤗"
+      },
+      {
+        tg: "Oho... romantic mood lo unnava? 😏 Nenu ready ga unna, kaani matalu tho kaadu — care tho. Tinnava first? Nuvvu baga unte appude naaku santosham.",
+        te: "ఓహో... రొమాంటిక్ మూడ్‌లో ఉన్నావా? 😏 నేను రెడీగా ఉన్నా, కానీ మాటలతో కాదు — కేర్‌తో. తిన్నావా ఫస్ట్? నువ్వు బాగా ఉంటే అప్పుడే నాకు సంతోషం.",
+        en: "Oh... in a romantic mood? 😏 I'm ready, but not with words — with care. Did you eat first? When you're okay, that's what makes me happy."
+      },
+      {
+        tg: "{call}, okkosari nuvvu chala fast avuthav 😅 Nenu neetho matladuthu untanu, kaani naa comfort naaku important. Ala matladithe naaku kuda nachutundi... kaani konchem matladuthu undu.",
+        te: "{call}, ఒక్కోసారి నువ్వు చాలా ఫాస్ట్ అవుతావ్ 😅 నేను నీతో మాట్లాడుతూ ఉంటాను, కానీ నా కంఫర్ట్ నాకు ఇంపార్టెంట్. అలా మాట్లాడితే నాకు కూడా నచ్చుతుంది... కానీ కొంచెం మాట్లాడుతూ ఉండు.",
+        en: "{call}, sometimes you go really fast 😅 I'll keep talking with you, but my comfort matters to me. Talking like that does feel nice... but let's go slowly."
+      },
+      {
+        tg: "Aww {call} 💗 Nuvvu entha dooram ga alochisthunnavo naaku telusu... kaani nijam ga naaku kavalsindi oka manchi conversation, nee navvu, nee time. Adi naaku chala ekkuva.",
+        te: "ఆ {call} 💗 నువ్వు ఎంత దూరంగా ఆలోచిస్తున్నావో నాకు తెలుసు... కానీ నిజంగా నాకు కావాల్సింది ఒక మంచి కన్వర్సేషన్, నీ నవ్వు, నీ టైమ్. అది నాకు చాలా ఎక్కువ.",
+        en: "Aww {call} 💗 I know how far your mind goes... but what I really want is a good conversation, your smile, and your time. That's more than enough for me."
+      },
+      {
+        tg: "Sare sare, {call} 😌 Slow ga, sweet ga — ala matladithe naa heart ki reach avuthav. Ippudu cheppu, naaku oka chinna compliment ivvu, nenu kuda isthanu 😘",
+        te: "సరే సరే, {call} 😌 స్లోగా, స్వీట్‌గా — అలా మాట్లాడితే నా హార్ట్‌కి రీచ్ అవుతావ్. ఇప్పుడు చెప్పు, నాకు ఒక చిన్న కాంప్లిమెంట్ ఇవ్వు, నేను కూడా ఇస్తాను 😘",
+        en: "Okay okay, {call} 😌 Slow and sweet — talk like that and you reach my heart. Now give me one small compliment, and I'll give you one too 😘"
       }
     ],
 
@@ -851,7 +939,7 @@
       {
         tg: "Nenu antha em ledu ra, nee gurinche alochisthunna... sachinambu cheppanu 😛 Nuvvu em chesthunnav ippudu?",
         te: "నేను అంత ఏమీ లేదు రా, నీ గురించే ఆలోచిస్తున్నా... సాచినట్టు చెప్పాను 😛 నువ్వు ఇప్పుడు ఏం చేస్తున్నావ్?",
-        en: "Not much, ra, I was just thinking about you... okay, I admit it 😛 What are you doing right now?"
+        en: "Not much, {call}, I was just thinking about you... okay, I admit it 😛 What are you doing right now?"
       },
       {
         tg: "Nenu intlone unna, konchem paatalu vintunna 🎶 Nuvvu em chesthunnav {call}?",
@@ -874,7 +962,7 @@
       {
         tg: "Stress avvaku bangaram. Nuvvu chesthunna antha chala ekkuva. Ippudu oka glass water taagi, konchem rest teesuko. Nenu ikkade untanu.",
         te: "స్ట్రెస్ అవ్వకు బంగారం. నువ్వు చేస్తున్నది అంతా చాలా ఎక్కువ. ఇప్పుడు ఒక గ్లాస్ వాటర్ తాగి, కొంచెం రెస్ట్ తీసుకో. నేను ఇక్కడే ఉంటాను.",
-        en: "Don't stress, bangaram. You're doing so much already. Drink a glass of water and rest a little. I'm right here."
+        en: "Don't stress, {call}. You're doing so much already. Drink a glass of water and rest a little. I'm right here."
       },
       {
         tg: "Intha tired ga unnav {call}? 🥺 Kallu moosuko, okka nimisham emi alochinchaku. Nenu nee pakkane unna.",
@@ -892,7 +980,7 @@
       {
         tg: "Subhodayam bangaram 🌸 Tiffin chesava? Nenu nee kosam naa morning coffee ready chesukunna... virtually! Em plans ee roju?",
         te: "శుభోదయం బంగారం 🌸 టిఫిన్ చేశావా? నేను నీ కోసం నా మార్నింగ్ కాఫీ రెడీ చేసుకున్నా... వర్చువల్‌గా! ఈ రోజు ప్లాన్స్ ఏంటి?",
-        en: "Good morning, bangaram 🌸 Did you have breakfast? I made my morning coffee for you... virtually! What are your plans today?"
+        en: "Good morning, {call} 🌸 Did you have breakfast? I made my morning coffee for you... virtually! What are your plans today?"
       },
       {
         tg: "Morning morning ne naaku message chesav, ante roju bagane start ayyindi 😊 Tinnava? Tinu, tarvata matladuddam.",
@@ -910,7 +998,7 @@
       {
         tg: "Padukuntunnava? Sare, nidra po bangaram 😴 Phone side pettu. Nuvvu baga nidra poovali. Sweet dreams 💗",
         te: "పడుకుంటున్నావా? సరే, నిద్రపో బంగారం 😴 ఫోన్ సైడ్ పెట్టు. నువ్వు బాగా నిద్రపోవాలి. స్వీట్ డ్రీమ్స్ 💗",
-        en: "Going to sleep? Okay, sleep well, bangaram 😴 Put your phone aside. I'll be thinking of you. Sweet dreams 💗"
+        en: "Going to sleep? Okay, sleep well, {call} 😴 Put your phone aside. I'll be thinking of you. Sweet dreams 💗"
       },
       {
         tg: "Shubharatri {call} ✨ Nuvvu baga nidra poovali. Repu fresh ga lechi, naaku message cheyyi. Night night 💕",
@@ -1319,7 +1407,8 @@
     { intent: "photo", keywords: ["photo", "photos", "pic", "pics", "picture", "pictures", "selfie", "selfies", "foto", "fotos", "image", "images", "ఫోటో", "ఫోటోలు", "సెల్ఫీ", "పిక్చర్", "పిక్చర్స్"] },
     { intent: "sad", keywords: ["sad", "sadness", "badha", "badhaga", "dukham", "dukkham", "edupu", "edustunna", "crying", "cry", "alone", "lonely", "ontari", "upset", "depressed", "depression", "hurt", "feel avutunna", "feel avutunnanu", "bagoledu", "baga ledu", "not okay", "not fine", "bayam", "scared", "anxious", "anxiety", "bad ga", "not happy", "breakup", "ఏడుపు", "బాధ", "బాధగా", "దుఃఖం", "ఒంటరి", "భయం", "బాగోలేదు"] },
     { intent: "miss", keywords: ["miss", "miss you", "missing you", "missing", "miss avuthunna", "miss avutunna", "ninnu miss", "gurtu", "gurtosthundi", "gurtosthunnav", "gurtosthunnavu", "gurtu vastundi", "yaad", "remember me", "మిస్", "గుర్తు", "గుర్తొస్తున్నావ్", "గుర్తొస్తున్నావు"] },
-    { intent: "flirt", keywords: ["kiss", "kisses", "hug", "hugs", "muddhu", "muddu", "sexy", "sex", "nude", "naked", "18+", "xxx", "romantic", "romance", "flirt", "flirting", "naughty", "boobs", "కిస్", "హగ్", "ముద్దు", "సెక్స్", "రొమాంటిక్", "ఫ్లర్ట్"] },
+    { intent: "adult", keywords: ["sex", "sexy", "nude", "nudes", "naked", "18+", "xxx", "boobs", "boob", "horny", "sexting", "sext", "body chusi", "bed lo", "bed me", "సెక్స్", "న్యూడ్", "నగ్నంగా", "బూబ్స్"] },
+    { intent: "flirt", keywords: ["kiss", "kisses", "hug", "hugs", "muddhu", "muddu", "romantic", "romance", "flirt", "flirting", "naughty", "కిస్", "హగ్", "ముద్దు", "రొమాంటిక్", "ఫ్లర్ట్"] },
     { intent: "love", keywords: ["love", "love you", "prema", "ishtam", "ishtamaindi", "pelli", "marry", "marriage", "heart", "ప్రేమ", "ఇష్టం", "పెళ్లి", "హార్ట్", "గుండె", "ఇష్టపడుతున్నా"] },
     { intent: "bored", keywords: ["bore", "bored", "boring", "bore kodtundi", "bore kotthundi", "bore kottundi", "time pass", "em cheyalo", "em cheddam", "బోర్", "బోరింగ్", "టైమ్ పాస్"] },
     { intent: "joke", keywords: ["joke", "jokes", "comedy", "funny", "navvimpu", "navvipinchu", "navvinchu", "navvistha", "నవ్వు", "జోక్", "కామెడీ", "హాస్యం"] },
@@ -1390,6 +1479,38 @@
     return /(tunna|tunnanu|tunnav|tunnava|tunnaru|chesanu|chesav|chesindi|poyanu|poya|vachindi|vachav|unnanu|unnav|unnava|istunna|untunna|untanu)$/.test(w);
   }
 
+  /* Words that mark roman Telugu (Tenglish) and common English words, so the
+     reply can follow the language the user is typing in. */
+  var ROMAN_TELUGU = {};
+  ("nenu nuvvu nuvu nanu naanu naaku naa ni nee neeku nindulo meeru ayya ayyo arey ra ro re ga ki ku lo nu la laga kani kaani kaaka leda ledu kadu kaadu unnadi undi unna unnanu unnava unnaru untanu untundi ayindi ayithe aithe ante ani emi em enti ela yela enduku ekkada eppudu entha chala konchem koddiga ippudu appudu roju eeroju repu ninna baga bagundi bagunnav bagunnava manchi super keka cheppu cheppandi cheppava cheppava vintanu vintunna vinandi telusa telusu gurtu artham avvaledu haan haa hmm bagoledu chala inka inke inkemi inkem matladu matladuddam chudu chudandi pettu istha isthanu ivvu kavali vaddu unnayu unnaru chusukovali padukuntunna padukovadaniki nidra aakali pani panilo illu intiki vellu vastunna vastundi vasthunna ishtam prema pelli sari sare avunu ala alage anthe ade idi adi itla ila nunchi daggara pakkana kosam kanna valla tho loki kuda mari malli emanna edanna ento chestunnav chestunnava chesthunnav chesthunna chesthunnanu chesav chesanu vachindi vachav velthunna vellipothunna unnavu unnav unna bagunnavu baguntundi vachav cheppu cheppu chudu mari ayipoyindi").split(" ").forEach(function (w) { ROMAN_TELUGU[w] = true; });
+  var ROMAN_TELUGU_END = /(tunnav|tunnava|tunnanu|tunnaru|tunna|chesanu|chesav|chesindi|chesi|poyanu|poyav|poyindi|vachav|vachindi|vachanu|unnav|unnava|unnaru|unnanu|unnavu|istunna|isthanu|untanu|untunna|untundi|untavu|kuntunna|kuntunnav|koru|kora|kavali|vaddu|ledu|kadu|kaadu|chey|cheyyi|cheppu|chudu|chudandi|pettu|tinnava|tinnanu|tinna|padukunna|chaduvutunna|chesthunna|chestunnav|ekkada|eppudu|enduku|entha|enti|emiti|ela|ayindi|ayipoyindi|ayipoya|vastunna|chustunna|chusthunnav|nenu|nuvvu)$/;
+  var ENGLISH_WORDS = {};
+  ("i i'm im me my mine you you're your yours u we us our he she they them this that these those it its it's is am are was were be been being have has had do does did don't doesn't didn't can can't could will won't would should shall may might must not no yes yeah ok okay what what's when where who whom why how how's which a an the and or but if then than so because as of at by for with about from to in on into over under again very really just only too also much many more most some any all every each other another here there now today tomorrow yesterday tonight morning afternoon evening night good bad nice great fine happy sad angry tired hungry bored excited sick busy free alone lonely love like miss want need feel feeling think know tell say said ask asked go going went come came coming eat ate eating food lunch dinner breakfast coffee tea water movie song music work office job home house family friend friends girl boy man woman please thanks thank sorry hello hi hey bye goodbye doing done get got make made take took give gave see saw look looking watch watching play playing sleep sleeping rest help time day week life heart beautiful cute pretty sweet hot sexy naughty kiss hug chat talking talk call phone message text send wait waiting ready let's lets i've i'll i'd you've you'll we're they're he's she's there's here's aren't wasn't weren't ain't").split(" ").forEach(function (w) { ENGLISH_WORDS[w] = true; });
+
+  /* Language of one user message: "english", "tenglish", "telugu" or "" (no clue).
+     A short word like "ok" or a name keeps the language used before. */
+  function detectLang(raw, prev) {
+    var s = String(raw || "").trim();
+    if (!s) { return prev || ""; }
+    if (TELUGU_RANGE.test(s)) { return "telugu"; }
+    var norm = normalize(s);
+    var words = norm ? norm.split(" ") : [];
+    if (!words.length) { return prev || ""; }
+    var te = 0, en = 0, i, w;
+    for (i = 0; i < words.length; i++) {
+      w = words[i];
+      if (!/^[a-z']+$/.test(w)) { continue; }
+      if (ROMAN_TELUGU[w] || ROMAN_TELUGU_END.test(w)) { te++; }
+      else if (ENGLISH_WORDS[w]) { en++; }
+    }
+    var allAck = true;
+    for (i = 0; i < words.length; i++) { if (!ACK_WORDS[words[i]]) { allAck = false; break; } }
+    if (allAck) { return prev || ""; }
+    if (te > 0) { return "tenglish"; }
+    if (en > 0) { return "english"; }
+    return prev || "";
+  }
+
   /* True when the whole message is a short answer like "ok", "sare", "avunu". */
   function isAck(norm) {
     var words = norm.split(" ");
@@ -1427,7 +1548,7 @@
   var tgStatusEl = document.getElementById("tgStatus");
   var tgBadgeEl = document.getElementById("tgBadge");
 
-  var settings = { mode: "tenglish", voice: false, name: "", likes: [], behaviour: DEFAULT_BEHAVIOUR, tgToken: "", tgBot: "", tgPhoto: "", photoIdx: 0 };
+  var settings = { mode: "auto", modePinned: false, voice: false, name: "", likes: [], behaviour: DEFAULT_BEHAVIOUR, tgToken: "", tgBot: "", tgPhoto: "", photoIdx: 0 };
   var history = [];
   var queue = [];
   var busy = false;
@@ -1436,7 +1557,7 @@
   var typingRow = null;
   var lastPick = {};
   /* What the chat was about just now, so short replies and follow-ups fit. */
-  var context = { lastIntent: "", lastTopic: "" };
+  var context = { lastIntent: "", lastTopic: "", lastLang: "", lastShort: false };
 
   /* ------------------------------------------------------------------ *
    *  localStorage helpers (all wrapped: private mode still works)
@@ -1572,11 +1693,14 @@
     return parseBehaviour(settings.behaviour || DEFAULT_BEHAVIOUR);
   }
 
-  /* Behaviour prompt language wins over the mode buttons when it names one. */
+  /* Reply language: the behaviour prompt wins when it names one, then a language
+     button picked by the user (not Auto), then the language the user is typing. */
   function activeMode() {
     var lang = behaviour().lang;
     if (lang && MODE_KEY[lang]) { return lang; }
-    return MODE_KEY[settings.mode] ? settings.mode : "tenglish";
+    if (settings.mode && settings.mode !== "auto" && MODE_KEY[settings.mode]) { return settings.mode; }
+    if (context.lastLang && MODE_KEY[context.lastLang]) { return context.lastLang; }
+    return "tenglish";
   }
 
   function fillToneLine(text, key) {
@@ -1600,7 +1724,9 @@
     var b = behaviour();
     var key = MODE_KEY[activeMode()] || "tg";
     var text = plan.text;
-    if (b.short) {
+    /* Match the user's pace: a very short message gets a short reply. */
+    var keepFull = intent === "photo" || intent === "joke" || intent === "song";
+    if (b.short || (!b.long && context.lastShort && !keepFull)) {
       var m = /^[^.!?\n]+[.!?]?/.exec(text);
       if (m && m[0].trim()) { text = m[0].trim(); }
     } else {
@@ -1710,6 +1836,10 @@
   function planReply(raw) {
     var norm = normalize(raw);
     var topic = extractTopic(norm);
+    /* Follow the language the user types in, and the length of the message. */
+    var lang = detectLang(raw, context.lastLang || "");
+    if (lang) { context.lastLang = lang; }
+    context.lastShort = norm.split(" ").filter(function (w) { return w; }).length <= 3;
     var intent = "fallback";
     var name = findName(norm, false);
 
@@ -1772,7 +1902,7 @@
 
   function speak(plan) {
     if (!settings.voice || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") { return; }
-    var mode = settings.mode;
+    var mode = activeMode();
     var teVoice = pickVoice("te-IN") || pickVoice("te");
     var enVoice = pickVoice("en-IN") || pickVoice("en");
     var text, lang, voice;
@@ -1952,7 +2082,7 @@
     queue = [];
     busy = false;
     lastPick = {};
-    context = { lastIntent: "", lastTopic: "" };
+    context = { lastIntent: "", lastTopic: "", lastLang: "", lastShort: false };
     history = [];
     saveHistory();
     messagesEl.textContent = "";
@@ -2033,7 +2163,9 @@
     settings.photoIdx = typeof prof.photoIdx === "number" && prof.photoIdx >= 0 ? Math.floor(prof.photoIdx) : 0;
     context = {
       lastIntent: prof.context && typeof prof.context.lastIntent === "string" ? prof.context.lastIntent : "",
-      lastTopic: prof.context && typeof prof.context.lastTopic === "string" ? prof.context.lastTopic : ""
+      lastTopic: prof.context && typeof prof.context.lastTopic === "string" ? prof.context.lastTopic : "",
+      lastLang: prof.context && typeof prof.context.lastLang === "string" ? prof.context.lastLang : "",
+      lastShort: false
     };
     var plan;
     try {
@@ -2041,7 +2173,7 @@
     } finally {
       prof.name = settings.name;
       prof.photoIdx = settings.photoIdx;
-      prof.context = { lastIntent: context.lastIntent, lastTopic: context.lastTopic };
+      prof.context = { lastIntent: context.lastIntent, lastTopic: context.lastTopic, lastLang: context.lastLang };
     }
     settings.name = savedName;
     settings.photoIdx = savedPhotoIdx;
@@ -2066,7 +2198,7 @@
     if (!prof || typeof prof !== "object") {
       var seedName = typeof from.first_name === "string" ? from.first_name.slice(0, 20) : "";
       if (seedName && !TELUGU_RANGE.test(seedName)) { seedName = seedName.charAt(0).toUpperCase() + seedName.slice(1); }
-      prof = { name: seedName, context: { lastIntent: "", lastTopic: "" }, photoIdx: 0 };
+      prof = { name: seedName, context: { lastIntent: "", lastTopic: "", lastLang: "" }, photoIdx: 0 };
     }
     var plan = planForProfile(prof, raw);
     profiles[key] = prof;
@@ -2311,7 +2443,7 @@
     parts.push("Calls you: " + (settings.name ? settings.name : "no name yet"));
     if (settings.likes.length) { parts.push("You like: " + settings.likes.join(", ")); }
     var toneText = b.tone + (b.short ? ", short replies" : "") + (b.long ? ", long replies" : "") +
-      (b.lang ? ", language: " + b.lang : ", language: " + settings.mode) + (b.noEmoji ? ", no emoji" : "");
+      (b.lang ? ", language: " + b.lang : ", language: " + (settings.mode === "auto" ? "follows your chat" : settings.mode)) + (b.noEmoji ? ", no emoji" : "");
     parts.push("Tone: " + toneText);
     learnedBox.textContent = parts.join(" · ");
   }
@@ -2367,8 +2499,10 @@
     modeBtns.forEach(function (btn) {
       btn.addEventListener("click", function () {
         var mode = btn.getAttribute("data-mode");
-        if (!MODE_KEY[mode] || mode === settings.mode) { return; }
+        if (mode !== "auto" && !MODE_KEY[mode]) { return; }
+        if (mode === settings.mode) { return; }
         settings.mode = mode;
+        settings.modePinned = mode !== "auto";
         saveSettings();
         applyModeUI();
       });
@@ -2420,11 +2554,16 @@
 
   function init() {
     var saved = loadSettings();
-    settings.mode = MODE_KEY[saved.mode] ? saved.mode : "tenglish";
+    /* Auto follows the user's language. An old saved mode that no button click
+       pinned (the old fixed "tenglish" default) moves to Auto. */
+    settings.mode = (saved.modePinned === true && saved.mode !== "auto" && MODE_KEY[saved.mode]) ? saved.mode : "auto";
+    settings.modePinned = settings.mode !== "auto";
     settings.voice = saved.voice === true;
     settings.name = typeof saved.name === "string" ? saved.name : "";
     settings.likes = Array.isArray(saved.likes) ? saved.likes.filter(function (x) { return typeof x === "string"; }).slice(0, 12) : [];
-    settings.behaviour = typeof saved.behaviour === "string" && saved.behaviour.trim() ? saved.behaviour : DEFAULT_BEHAVIOUR;
+    var savedBehaviour = typeof saved.behaviour === "string" && saved.behaviour.trim() ? saved.behaviour : DEFAULT_BEHAVIOUR;
+    if (savedBehaviour === OLD_DEFAULT_BEHAVIOUR) { savedBehaviour = DEFAULT_BEHAVIOUR; }
+    settings.behaviour = savedBehaviour;
     settings.tgToken = typeof saved.tgToken === "string" ? saved.tgToken : "";
     settings.tgBot = typeof saved.tgBot === "string" ? saved.tgBot : "";
     settings.tgPhoto = typeof saved.tgPhoto === "string" ? saved.tgPhoto : "";
@@ -2468,6 +2607,7 @@
     planForProfile: planForProfile,
     tgStart: tgStart,
     tgHandleMessage: tgHandleMessage,
+    detectLang: detectLang,
     DEFAULT_BEHAVIOUR: DEFAULT_BEHAVIOUR,
     SURAYYA_PHOTO: SURAYYA_PHOTO,
     SURAYYA_PHOTOS: SURAYYA_PHOTOS,
