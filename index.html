@@ -100,6 +100,25 @@
     box-shadow: 0 0 0 3px rgba(125, 255, 176, .28);
   }
   #status.is-typing { font-style: italic; }
+  .tg-badge {
+    display: inline-block;
+    margin: 4px 0 0;
+    padding: 1px 8px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .22);
+    color: #fff;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .tg-badge[hidden] { display: none; }
   .actions { display: flex; align-items: center; gap: 6px; }
   .icon-btn, .text-btn {
     border: 0;
@@ -410,6 +429,7 @@
     <div class="who">
       <h1>Surayya 💗</h1>
       <p id="status"><span class="dot" aria-hidden="true"></span>online • Hyderabad nunchi</p>
+      <button id="tgBadge" class="tg-badge" type="button" title="Telegram bot settings" hidden></button>
     </div>
     <div class="actions">
       <button id="settingsBtn" class="icon-btn" type="button" aria-label="Setup: behaviour prompt and Telegram bot" title="Setup">⚙</button>
@@ -1405,8 +1425,9 @@
   var tgConnectBtn = document.getElementById("tgConnect");
   var tgDisconnectBtn = document.getElementById("tgDisconnect");
   var tgStatusEl = document.getElementById("tgStatus");
+  var tgBadgeEl = document.getElementById("tgBadge");
 
-  var settings = { mode: "tenglish", voice: false, name: "", likes: [], behaviour: DEFAULT_BEHAVIOUR, tgToken: "", photoIdx: 0 };
+  var settings = { mode: "tenglish", voice: false, name: "", likes: [], behaviour: DEFAULT_BEHAVIOUR, tgToken: "", tgBot: "", photoIdx: 0 };
   var history = [];
   var queue = [];
   var busy = false;
@@ -1945,7 +1966,7 @@
    *  Telegram bot bridge (runs in this tab while the page is open)
    * ------------------------------------------------------------------ */
   var TG_API = "https://api.telegram.org/bot";
-  var tg = { running: false, token: "", me: null, abort: null, offset: 0 };
+  var tg = { running: false, token: "", me: null, abort: null, offset: 0, err: "" };
 
   function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
@@ -2109,10 +2130,26 @@
   }
 
   function tgSetStatus(text, cls) {
-    if (!tgStatusEl) { return; }
-    tgStatusEl.textContent = text;
-    tgStatusEl.className = "tg-status" + (cls ? " " + cls : "");
+    if (tgStatusEl) {
+      tgStatusEl.textContent = text;
+      tgStatusEl.className = "tg-status" + (cls ? " " + cls : "");
+    }
+    tg.err = cls === "err" ? text : "";
     tgBtnState();
+    tgUpdateBadge();
+  }
+
+  /* Small badge in the header, so the bot state is visible on the chat screen too. */
+  function tgUpdateBadge() {
+    if (!tgBadgeEl) { return; }
+    var name = tg.me && tg.me.username ? "@" + tg.me.username : (settings.tgBot ? "@" + settings.tgBot : "");
+    var text = "";
+    if (tg.running && name) { text = "🤖 " + name + " connected"; }
+    else if (tg.running) { text = "🤖 Connecting bot…"; }
+    else if (tg.err) { text = "🤖 Bot not connected · tap to fix"; }
+    else if (settings.tgToken) { text = "🤖 Bot saved · tap to reconnect"; }
+    tgBadgeEl.hidden = !text;
+    tgBadgeEl.textContent = text;
   }
 
   function tgStop(clear) {
@@ -2121,10 +2158,13 @@
     if (tg.abort) { try { tg.abort.abort(); } catch (e) {} tg.abort = null; }
     if (clear) {
       settings.tgToken = "";
+      settings.tgBot = "";
+      tg.me = null;
       saveSettings();
       tgSetStatus("Not connected.");
     }
     tgBtnState();
+    tgUpdateBadge();
   }
 
   function tgStart(token) {
@@ -2133,10 +2173,16 @@
       tgSetStatus("That does not look like a bot token. It looks like 123456:ABC… Copy it again from @BotFather.", "err");
       return;
     }
+    var tokenChanged = token !== settings.tgToken;
     tgStop(false);
+    /* Save the token at once, so a reload or a network problem never loses it. */
+    settings.tgToken = token;
+    if (tokenChanged) { settings.tgBot = ""; tg.me = null; }
+    saveSettings();
     tg.running = true;
     tg.token = token;
-    tg.offset = loadTgOffset();
+    tg.offset = tokenChanged ? 0 : loadTgOffset();
+    if (tokenChanged) { saveTgOffset(); }
     tgSetStatus("Connecting…");
     tgBtnState();
     tgCall(token, "getMe").then(function (data) {
@@ -2148,7 +2194,7 @@
         return;
       }
       tg.me = data.result;
-      settings.tgToken = token;
+      settings.tgBot = tg.me.username || "";
       saveSettings();
       tgSetStatus("Connected as @" + tg.me.username + ". Send a message to your bot in Telegram. Keep this page open.", "ok");
       tgLoop(token);
@@ -2156,7 +2202,7 @@
       if (tg.token !== token) { return; }
       tg.running = false;
       tg.token = "";
-      tgSetStatus("Could not reach Telegram. Check your internet and try again.", "err");
+      tgSetStatus("Token is saved, but Telegram could not be reached. Check your internet and press Connect again.", "err");
     });
   }
 
@@ -2196,7 +2242,8 @@
   function openSheet() {
     if (!sheetBackdrop) { return; }
     behaviourPromptEl.value = settings.behaviour || DEFAULT_BEHAVIOUR;
-    tgTokenEl.value = "";
+    /* Show the saved token again (masked), so it never looks empty. */
+    tgTokenEl.value = settings.tgToken || "";
     promptSavedEl.textContent = "";
     refreshLearned();
     tgBtnState();
@@ -2281,6 +2328,7 @@
       tgStop(true);
       tgTokenEl.value = "";
     });
+    if (tgBadgeEl) { tgBadgeEl.addEventListener("click", openSheet); }
   }
 
   function init() {
@@ -2291,6 +2339,7 @@
     settings.likes = Array.isArray(saved.likes) ? saved.likes.filter(function (x) { return typeof x === "string"; }).slice(0, 12) : [];
     settings.behaviour = typeof saved.behaviour === "string" && saved.behaviour.trim() ? saved.behaviour : DEFAULT_BEHAVIOUR;
     settings.tgToken = typeof saved.tgToken === "string" ? saved.tgToken : "";
+    settings.tgBot = typeof saved.tgBot === "string" ? saved.tgBot : "";
     settings.photoIdx = typeof saved.photoIdx === "number" && saved.photoIdx >= 0 ? Math.floor(saved.photoIdx) % SURAYYA_PHOTOS.length : 0;
 
     history = loadHistory().filter(function (m) {
@@ -2313,6 +2362,7 @@
     applyVoiceUI();
     refreshLearned();
     bindEvents();
+    tgUpdateBadge();
     scrollBottom();
 
     if (history.length === 0) { scheduleOpening(); }
