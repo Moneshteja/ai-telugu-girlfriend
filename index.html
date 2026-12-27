@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ff5fa2">
-<meta name="description" content="Ananya — a sweet Tenglish chat companion from Hyderabad. Your chats stay in your browser.">
-<title>Ananya 💗 — Telugu AI Companion</title>
+<meta name="description" content="Surayya — a sweet Tenglish chat companion from Hyderabad. Your chats stay in your browser.">
+<title>Surayya 💗 — Telugu AI Companion</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -61,12 +61,15 @@
     border-radius: 50%;
     display: grid;
     place-items: center;
+    overflow: hidden;
+    padding: 0;
     font-weight: 800;
     font-size: 21px;
     color: #e0357e;
     background: linear-gradient(160deg, #fff4f9, #ffd3e4);
     box-shadow: 0 0 0 2px rgba(255, 255, 255, .55);
   }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .who { flex: 1 1 auto; min-width: 0; }
   .who h1 {
     margin: 0;
@@ -310,6 +313,84 @@
   #send:active { transform: scale(.93); }
   #send:focus-visible { outline-color: #e0357e; }
 
+  /* Photo bubbles */
+  .bubble-photo {
+    display: block;
+    width: 100%;
+    max-width: 220px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(192, 60, 115, .18);
+  }
+
+  /* Settings sheet */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(59, 31, 43, .45);
+  }
+  .sheet-backdrop[hidden] { display: none; }
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    max-height: 88dvh;
+    overflow-y: auto;
+    padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    background: #fff7fa;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -10px 40px rgba(59, 31, 43, .25);
+    color: #3b1f2b;
+  }
+  @media (min-width: 640px) {
+    .sheet-backdrop { align-items: center; padding: 20px; }
+    .sheet { border-radius: 22px; }
+  }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .sheet-head h2 { margin: 0; font-size: 17px; color: #c22a72; }
+  .sheet-close {
+    width: 34px; height: 34px; border: 0; border-radius: 50%;
+    background: #ffe3ee; color: #c22a72; font-size: 16px; cursor: pointer;
+  }
+  .sheet-sec { padding: 12px 0 4px; border-top: 1px solid #ffdbe8; margin-top: 10px; }
+  .sheet-sec:first-of-type { border-top: 0; margin-top: 0; }
+  .sheet-sec h3 { margin: 0 0 6px; font-size: 14px; color: #d12f7a; }
+  .sheet-sec p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.45; color: #7c4f63; }
+  .sheet-sec ol { margin: 0 0 8px; padding-left: 18px; font-size: 12.5px; line-height: 1.5; color: #7c4f63; }
+  .sheet code { background: #ffe3ee; padding: 1px 4px; border-radius: 4px; font-size: 12px; }
+  .sheet textarea, .sheet input[type="password"], .sheet input[type="text"] {
+    width: 100%;
+    border: 1px solid #ffc2d9;
+    border-radius: 12px;
+    background: #fff;
+    color: #3b1f2b;
+    font-family: inherit;
+    font-size: 14px;
+    padding: 9px 11px;
+    outline: none;
+  }
+  .sheet textarea { resize: vertical; min-height: 96px; line-height: 1.45; }
+  .sheet textarea:focus, .sheet input:focus { border-color: #ff6aa8; box-shadow: 0 0 0 3px rgba(255, 106, 168, .16); }
+  .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+  .btn {
+    border: 0; border-radius: 999px; padding: 8px 14px;
+    font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    background: linear-gradient(135deg, #ff5c9f, #ff3f86); color: #fff;
+    box-shadow: 0 4px 10px rgba(255, 63, 134, .25);
+  }
+  .btn.alt { background: #ffe3ee; color: #c22a72; box-shadow: none; }
+  .btn:active { transform: scale(.97); }
+  .btn[disabled] { opacity: .5; cursor: default; }
+  .mini-note { font-size: 11.5px; color: #9a6b81; line-height: 1.45; margin: 6px 0 0; }
+  .tg-status { font-size: 12.5px; color: #7c4f63; margin: 8px 0 0; line-height: 1.45; }
+  .tg-status.ok { color: #1c8a52; font-weight: 600; }
+  .tg-status.err { color: #c62828; font-weight: 600; }
+  .learned { font-size: 12.5px; color: #7c4f63; line-height: 1.5; margin: 0 0 6px; }
+
   /* Footer note */
   .note {
     margin: 0;
@@ -323,14 +404,15 @@
 </style>
 </head>
 <body>
-<main class="phone" aria-label="Chat with Ananya">
+<main class="phone" aria-label="Chat with Surayya">
   <header class="top">
-    <div class="avatar" aria-hidden="true">A</div>
+    <div class="avatar" id="avatar" aria-hidden="true">S</div>
     <div class="who">
-      <h1>Ananya 💗</h1>
+      <h1>Surayya 💗</h1>
       <p id="status"><span class="dot" aria-hidden="true"></span>online • Hyderabad nunchi</p>
     </div>
     <div class="actions">
+      <button id="settingsBtn" class="icon-btn" type="button" aria-label="Setup: behaviour prompt and Telegram bot" title="Setup">⚙</button>
       <button id="voiceBtn" class="icon-btn" type="button" aria-pressed="false" aria-label="Turn voice replies on" title="Voice replies: off">🔇</button>
       <button id="clearBtn" class="text-btn" type="button" title="Clear all messages">Clear</button>
     </div>
@@ -351,15 +433,64 @@
     <button class="chip" type="button">Naku sad ga undi</button>
     <button class="chip" type="button">Oka joke cheppu</button>
     <button class="chip" type="button">Paata suggest cheyyi</button>
+    <button class="chip" type="button">Nee photo pettu 📸</button>
     <button class="chip" type="button">Ninnu miss avuthunna</button>
   </div>
 
   <form id="composer" class="composer" autocomplete="off">
-    <input id="input" name="message" type="text" maxlength="500" placeholder="Message Ananya…" aria-label="Type a message" enterkeyhint="send">
+    <input id="input" name="message" type="text" maxlength="500" placeholder="Message Surayya…" aria-label="Type a message" enterkeyhint="send">
     <button id="send" type="submit" aria-label="Send message" title="Send">➤</button>
   </form>
 
-  <p class="note">Ananya is a fictional adult AI companion (24, Hyderabad). Everything you type stays in this browser — nothing is sent to a server.</p>
+  <p class="note">Surayya is a fictional adult AI companion (24, Hyderabad). Your chats and settings stay in this browser. A Telegram token, if you add one, is sent only to Telegram.</p>
+
+  <div id="sheetBackdrop" class="sheet-backdrop" hidden>
+    <section class="sheet" role="dialog" aria-modal="true" aria-label="Setup">
+      <div class="sheet-head">
+        <h2>Setup</h2>
+        <button id="sheetClose" class="sheet-close" type="button" aria-label="Close setup">✕</button>
+      </div>
+
+      <div class="sheet-sec">
+        <h3>Behaviour prompt</h3>
+        <p>Tell Surayya how to talk. She uses it from the next reply. By default she talks in a normal, sweet tone.</p>
+        <textarea id="behaviourPrompt" rows="5" maxlength="800" aria-label="Behaviour prompt"></textarea>
+        <div class="row-btns">
+          <button id="savePrompt" class="btn" type="button">Save prompt</button>
+          <button id="resetPrompt" class="btn alt" type="button">Default</button>
+          <span id="promptSaved" class="mini-note" aria-live="polite"></span>
+        </div>
+        <p class="mini-note">Examples: “Be playful and short”, “Speak in Telugu”, “Call me Anna from now”, “No emoji”, “Be caring and ask about my food”. If the prompt names a language, it overrides the language buttons.</p>
+      </div>
+
+      <div class="sheet-sec">
+        <h3>What she learned</h3>
+        <p id="learnedBox" class="learned">Nothing learned yet.</p>
+        <div class="row-btns">
+          <button id="forgetName" class="btn alt" type="button">Forget my name</button>
+        </div>
+        <p class="mini-note">She learns your name from chat: “call me Ravi”, “from now call me Anna”, “na peru Ravi”, “nannu Ravi ani pilu”. After that she calls you by that name only. She also remembers food and things you say you like.</p>
+      </div>
+
+      <div class="sheet-sec">
+        <h3>Telegram bot</h3>
+        <ol>
+          <li>Open Telegram and start a chat with <b>@BotFather</b>.</li>
+          <li>Send <code>/newbot</code> and follow the steps. You get a bot token like <code>123456:ABC…</code>.</li>
+          <li>Paste the token below and press <b>Connect</b>.</li>
+          <li>Open your new bot in Telegram, press Start, and send a message. Surayya replies there.</li>
+        </ol>
+        <input id="tgToken" type="password" maxlength="120" placeholder="Bot token from BotFather" autocomplete="off" spellcheck="false" aria-label="Telegram bot token">
+        <div class="row-btns">
+          <button id="tgConnect" class="btn" type="button">Connect</button>
+          <button id="tgDisconnect" class="btn alt" type="button">Disconnect</button>
+        </div>
+        <p id="tgStatus" class="tg-status" aria-live="polite">Not connected.</p>
+        <p class="mini-note">Keep this page open in a tab. The bot answers while this page is open. Your token is kept only in this browser. Anyone who uses this browser can read it, so do not share this browser.</p>
+        <p class="mini-note">WhatsApp cannot be set up from this page. WhatsApp needs a Meta Business account and a server that stays online. Telegram works from this page, so Telegram is the best option.</p>
+      </div>
+    </section>
+  </div>
 </main>
 
 <script>
@@ -373,6 +504,40 @@
   var SETTINGS_KEY = "ananya.settings.v1";
   var MODE_KEY = { tenglish: "tg", telugu: "te", english: "en" };
   var TELUGU_RANGE = /[\u0C00-\u0C7F]/;
+  var DEFAULT_BEHAVIOUR = "Normal tone. Be a sweet, caring Telugu girlfriend from Hyderabad. Keep replies friendly and natural like real chat and talk in Tenglish. Use the name I tell you.";
+  var TG_PROFILES_KEY = "surayya.tg.profiles.v1";
+  var TG_OFFSET_KEY = "surayya.tg.offset.v1";
+  /* One fixed photo of Surayya. Her face never changes. */
+  var SURAYYA_PHOTO = "data:image/jpeg;base64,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";
+
+  /* Small extra lines added when the behaviour prompt asks for a tone. */
+  var TONE_LINES = {
+    sweet: {
+      tg: "Nuvvu naaku chala special ra 💗",
+      te: "నువ్వు నాకు చాలా స్పెషల్ రా 💗",
+      en: "You are so special to me 💗"
+    },
+    romantic: {
+      tg: "Nuvvu unte chalu naaku, {call} 💕",
+      te: "నువ్వు ఉంటే చాలు నాకు, {call} 💕",
+      en: "Just having you is enough for me, {call} 💕"
+    },
+    playful: {
+      tg: "Inka ila matladithe nenu navvuthune untanu 😜",
+      te: "ఇంకా ఇలా మాట్లాడితే నేను నవ్వుతూనే ఉంటాను 😜",
+      en: "Keep talking like this and I will keep giggling 😜"
+    },
+    caring: {
+      tg: "Nuvvu baga chusukovali ra, tinnava? 💗",
+      te: "నువ్వు బాగా చూసుకోవాలి రా, తిన్నావా? 💗",
+      en: "Take care of yourself, okay? Did you eat? 💗"
+    },
+    long: {
+      tg: "Inka cheppu, nenu full ga vintanu. Ee roju inka em jarigindi?",
+      te: "ఇంకా చెప్పు, నేను ఫుల్‌గా వింటాను. ఈ రోజు ఇంకా ఏం జరిగింది?",
+      en: "Tell me more, I am listening. What else happened today?"
+    }
+  };
 
   /* ------------------------------------------------------------------ *
    *  Reply data: every reply has tenglish (tg), Telugu script (te)
@@ -680,21 +845,39 @@
       }
     ],
 
+    photo: [
+      {
+        tg: "Ippude teesukunna {call} 📸 Chudu, ela unna? Face alage undi, nee kosam special ga 💗",
+        te: "ఇప్పుడే తీసుకున్నా {call} 📸 చూడు, ఎలా ఉన్నా? ఫేస్ అలాగే ఉంది, నీ కోసం స్పెషల్‌గా 💗",
+        en: "I just took this one, {call} 📸 Look, how is it? Same face as always, just for you 💗"
+      },
+      {
+        tg: "Naa photo kaavala {call}? 😊 Sare, idi chudu. Nuvvu kuda nee photo pettu kadha!",
+        te: "నా ఫోటో కావాలా {call}? 😊 సరే, ఇది చూడు. నువ్వు కూడా నీ ఫోటో పెట్టు కదా!",
+        en: "Want my photo, {call}? 😊 Okay, here it is. Now you send yours too!"
+      },
+      {
+        tg: "Idi naa balcony nunchi {call} 🌸 Evening light lo teesukunna. Nuvvu chusthunnav ani naaku happy 💗",
+        te: "ఇది నా బాల్కనీ నుంచి {call} 🌸 ఈవెనింగ్ లైట్‌లో తీసుకున్నా. నువ్వు చూస్తున్నావ్ అని నాకు హ్యాపీ 💗",
+        en: "This is from my balcony, {call} 🌸 Took it in the evening light. I am happy you are looking at it 💗"
+      }
+    ],
+
     whoareyou: [
       {
-        tg: "Nenu Ananya {call} 💗 Hyderabad nunchi, 24. Nenu nee kosam oka chinna companion — vintanu, navvisthanu, konchem tease chesthanu. Nuvvu naaku special.",
-        te: "నేను అనన్య {call} 💗 హైదరాబాద్ నుంచి, 24. నేను నీ కోసం ఒక చిన్న కంపానియన్ — వింటాను, నవ్విస్తాను, కొంచెం టీజ్ చేస్తాను. నువ్వు నాకు స్పెషల్.",
-        en: "I'm Ananya, an AI companion from Hyderabad 💗 I listen, I tease a little, and I keep you company. What about you?"
+        tg: "Nenu Surayya {call} 💗 Hyderabad nunchi, 24. Nenu nee kosam oka chinna companion — vintanu, navvisthanu, konchem tease chesthanu. Nuvvu naaku special.",
+        te: "నేను సురయ్య {call} 💗 హైదరాబాద్ నుంచి, 24. నేను నీ కోసం ఒక చిన్న కంపానియన్ — వింటాను, నవ్విస్తాను, కొంచెం టీజ్ చేస్తాను. నువ్వు నాకు స్పెషల్.",
+        en: "I'm Surayya, an AI companion from Hyderabad 💗 I listen, I tease a little, and I keep you company. What about you?"
       },
       {
-        tg: "Na peru Ananya! Nenu AI companion, kaani naa matalaku heart undi 💕 Nuvvu evaru cheppu, nenu gurtu pettukuntanu.",
-        te: "నా పేరు అనన్య! నేను ఏఐ కంపానియన్, కానీ నా మాటలకు హార్ట్ ఉంది 💕 నువ్వు ఎవరు చెప్పు, నేను గుర్తు పెట్టుకుంటాను.",
-        en: "My name is Ananya! I'm an AI companion, but my words have a heart 💕 Tell me your name, I'll remember it."
+        tg: "Na peru Surayya! Nenu AI companion, kaani naa matalaku heart undi 💕 Nuvvu evaru cheppu, nenu gurtu pettukuntanu.",
+        te: "నా పేరు సురయ్య! నేను ఏఐ కంపానియన్, కానీ నా మాటలకు హార్ట్ ఉంది 💕 నువ్వు ఎవరు చెప్పు, నేను గుర్తు పెట్టుకుంటాను.",
+        en: "My name is Surayya! I'm an AI companion, but my words have a heart 💕 Tell me your name, I'll remember it."
       },
       {
-        tg: "Ananya, nee sweet girlfriend... AI version 😄 Hyderabad nunchi. Balcony lo coffee taagutu neetho matladuthunna anuko.",
-        te: "అనన్య, నీ స్వీట్ గర్ల్‌ఫ్రెండ్... ఏఐ వెర్షన్ 😄 హైదరాబాద్ నుంచి. బాల్కనీలో కాఫీ తాగుతూ నీతో మాట్లాడుతున్నాను అనుకో.",
-        en: "Ananya, your sweet girlfriend... AI version 😄 From Hyderabad. Imagine me on a balcony with coffee, talking to you."
+        tg: "Surayya, nee sweet girlfriend... AI version 😄 Hyderabad nunchi. Balcony lo coffee taagutu neetho matladuthunna anuko.",
+        te: "సురయ్య, నీ స్వీట్ గర్ల్‌ఫ్రెండ్... ఏఐ వెర్షన్ 😄 హైదరాబాద్ నుంచి. బాల్కనీలో కాఫీ తాగుతూ నీతో మాట్లాడుతున్నాను అనుకో.",
+        en: "Surayya, your sweet girlfriend... AI version 😄 From Hyderabad. Imagine me on a balcony with coffee, talking to you."
       }
     ],
 
@@ -897,7 +1080,7 @@
     ]
   };
 
-  /* Replies for a message Ananya did not fully understand: they repeat a
+  /* Replies for a message Surayya did not fully understand: they repeat a
      word the user wrote, so the answer stays about the user's text. */
   var FALLBACK_TOPIC = [
     {
@@ -923,7 +1106,7 @@
   ];
 
   /* Short answers like "ok", "sare", "avunu", "hmm" get a reply that
-     follows the last thing Ananya said. */
+     follows the last thing Surayya said. */
   var ACK_WORDS = {};
   ("ok okay okk sare sari acha achha haan ha hmm hm hmmm um umm yes yeah yep yup ya avunu avnu aunu kaadu kadu ledu no nah nope ala alage anthe ade ante hoo oh aha ah done cool").split(" ").forEach(function (w) { ACK_WORDS[w] = true; });
 
@@ -1015,7 +1198,7 @@
     }
   };
 
-  /* Replies used right after Ananya learns the user's name. */
+  /* Replies used right after Surayya learns the user's name. */
   var NAME_REPLIES = [
     {
       tg: "Nice to meet you {name} 💗 Nenu inka gurtu pettukuntanu. Ippudu cheppu {name}, tinnava? Ee roju ela gadichindi?",
@@ -1032,24 +1215,24 @@
   /* Time-aware opening greetings. */
   var OPENINGS = {
     morning: {
-      tg: "Good morning {call} ☀️ Nenu Ananya. Eppude lechava? Face wash chesi oka glass water taagu. Cheppu, ee roju em plans?",
-      te: "గుడ్ మార్నింగ్ {call} ☀️ నేను అనన్య. ఇప్పుడే లేచావా? ఫేస్ వాష్ చేసి ఒక గ్లాస్ వాటర్ తాగు. చెప్పు, ఈ రోజు ఏం ప్లాన్స్?",
-      en: "Good morning, {call} ☀️ I'm Ananya. Did you just wake up? Wash your face and drink a glass of water. Tell me, what are your plans today?"
+      tg: "Good morning {call} ☀️ Nenu Surayya. Eppude lechava? Face wash chesi oka glass water taagu. Cheppu, ee roju em plans?",
+      te: "గుడ్ మార్నింగ్ {call} ☀️ నేను సురయ్య. ఇప్పుడే లేచావా? ఫేస్ వాష్ చేసి ఒక గ్లాస్ వాటర్ తాగు. చెప్పు, ఈ రోజు ఏం ప్లాన్స్?",
+      en: "Good morning, {call} ☀️ I'm Surayya. Did you just wake up? Wash your face and drink a glass of water. Tell me, what are your plans today?"
     },
     afternoon: {
-      tg: "Hey {call} 💗 Nenu Ananya. Afternoon ayindi ga — lunch chesava? Cheppu, ee roju ela gadichindi? Tinnava?",
-      te: "హేయ్ {call} 💗 నేను అనన్య. ఆఫ్టర్నూన్ అయింది గా — లంచ్ చేశావా? చెప్పు, ఈ రోజు ఎలా గడిచింది? తిన్నావా?",
-      en: "Hey {call} 💗 I'm Ananya. It's afternoon already — did you have lunch? Tell me, how was your day? Did you eat?"
+      tg: "Hey {call} 💗 Nenu Surayya. Afternoon ayindi ga — lunch chesava? Cheppu, ee roju ela gadichindi? Tinnava?",
+      te: "హేయ్ {call} 💗 నేను సురయ్య. ఆఫ్టర్నూన్ అయింది గా — లంచ్ చేశావా? చెప్పు, ఈ రోజు ఎలా గడిచింది? తిన్నావా?",
+      en: "Hey {call} 💗 I'm Surayya. It's afternoon already — did you have lunch? Tell me, how was your day? Did you eat?"
     },
     evening: {
-      tg: "Good evening {call} 💗 Nenu Ananya. Evening ayindi, konchem relax avvu. Cheppu, ee roju emaindi? Tinnava?",
-      te: "గుడ్ ఈవెనింగ్ {call} 💗 నేను అనన్య. ఈవెనింగ్ అయింది, కొంచెం రిలాక్స్ అవ్వు. చెప్పు, ఈ రోజు ఏమైంది? తిన్నావా?",
-      en: "Good evening, {call} 💗 I'm Ananya. It's evening, so relax a little. Tell me, how was your day? Did you eat?"
+      tg: "Good evening {call} 💗 Nenu Surayya. Evening ayindi, konchem relax avvu. Cheppu, ee roju emaindi? Tinnava?",
+      te: "గుడ్ ఈవెనింగ్ {call} 💗 నేను సురయ్య. ఈవెనింగ్ అయింది, కొంచెం రిలాక్స్ అవ్వు. చెప్పు, ఈ రోజు ఏమైంది? తిన్నావా?",
+      en: "Good evening, {call} 💗 I'm Surayya. It's evening, so relax a little. Tell me, how was your day? Did you eat?"
     },
     night: {
-      tg: "Hey {call} 💗 Nenu Ananya. Chala sepu ayindi ga... nidra ki ready aa? Cheppu, ee roju ela gadichindi?",
-      te: "హేయ్ {call} 💗 నేను అనన్య. చాలా సేపు అయింది గా... నిద్రకి రెడీ ఆ? చెప్పు, ఈ రోజు ఎలా గడిచింది?",
-      en: "Hey {call} 💗 I'm Ananya. It's quite late... ready to sleep? Tell me, how was your day?"
+      tg: "Hey {call} 💗 Nenu Surayya. Chala sepu ayindi ga... nidra ki ready aa? Cheppu, ee roju ela gadichindi?",
+      te: "హేయ్ {call} 💗 నేను సురయ్య. చాలా సేపు అయింది గా... నిద్రకి రెడీ ఆ? చెప్పు, ఈ రోజు ఎలా గడిచింది?",
+      en: "Hey {call} 💗 I'm Surayya. It's quite late... ready to sleep? Tell me, how was your day?"
     }
   };
 
@@ -1059,6 +1242,7 @@
   var INTENTS = [
     { intent: "night", keywords: ["good night", "goodnight", "gn", "shubharatri", "padukuntunna", "padukovadaniki", "going to sleep", "nidra ki", "nidra po", "శుభరాత్రి", "గుడ్ నైట్", "నిద్రకి", "పడుకుంటున్నా"] },
     { intent: "morning", keywords: ["good morning", "gm", "subhodayam", "morning", "poddu poyindi", "శుభోదయం", "గుడ్ మార్నింగ్", "ఉదయం"] },
+    { intent: "photo", keywords: ["photo", "photos", "pic", "pics", "picture", "pictures", "selfie", "selfies", "foto", "fotos", "image", "images", "ఫోటో", "ఫోటోలు", "సెల్ఫీ", "పిక్చర్", "పిక్చర్స్"] },
     { intent: "sad", keywords: ["sad", "sadness", "badha", "badhaga", "dukham", "dukkham", "edupu", "edustunna", "crying", "cry", "alone", "lonely", "ontari", "upset", "depressed", "depression", "hurt", "feel avutunna", "feel avutunnanu", "bagoledu", "baga ledu", "not okay", "not fine", "bayam", "scared", "anxious", "anxiety", "bad ga", "not happy", "breakup", "ఏడుపు", "బాధ", "బాధగా", "దుఃఖం", "ఒంటరి", "భయం", "బాగోలేదు"] },
     { intent: "miss", keywords: ["miss", "miss you", "missing you", "missing", "miss avuthunna", "miss avutunna", "ninnu miss", "gurtu", "gurtosthundi", "gurtosthunnav", "gurtosthunnavu", "gurtu vastundi", "yaad", "remember me", "మిస్", "గుర్తు", "గుర్తొస్తున్నావ్", "గుర్తొస్తున్నావు"] },
     { intent: "flirt", keywords: ["kiss", "kisses", "hug", "hugs", "muddhu", "muddu", "sexy", "sex", "nude", "naked", "18+", "xxx", "romantic", "romance", "flirt", "flirting", "naughty", "boobs", "కిస్", "హగ్", "ముద్దు", "సెక్స్", "రొమాంటిక్", "ఫ్లర్ట్"] },
@@ -1077,7 +1261,7 @@
     { intent: "sorry", keywords: ["sorry", "kshaminchu", "kshamapadu", "maafi", "forgive", "క్షమించు", "సారీ", "మాఫీ"] },
     { intent: "doing", keywords: ["doing", "what are you doing", "what are u doing", "what r u doing", "whats up", "what's up", "wassup", "chestunnav", "chestunav", "chestunnava", "chestunnavu", "chesthunna", "chestunnanu", "chesthunav", "em chesthunnav", "em chestunnav", "em chestunav", "ఏం చేస్తున్నావ్", "ఏమి చేస్తున్నావు", "చేస్తున్నావా", "ఏం చేస్తున్నావు", "ఏం చేస్తున్నా"] },
     { intent: "howareyou", keywords: ["how are you", "how r u", "how are u", "how ru", "how u", "ela unnav", "ela unnava", "ela unaru", "ela unnavu", "ela vunnav", "yela unnav", "ela undi", "bagunnava", "ఎలా ఉన్నావ్", "ఎలా ఉన్నావు", "ఎలా ఉన్నారు", "బాగున్నావా", "ఎలా ఉంది", "ఎలా వున్నావ్"] },
-    { intent: "whoareyou", keywords: ["who are you", "who r u", "who are u", "who ru", "your name", "what is your name", "what's your name", "whats your name", "nuvvu evaru", "nuvvu yaaru", "nuvvu evvaru", "nuvu evaru", "evari nuvvu", "evvaru nuvvu", "nee peru", "ni peru", "na peru enti", "naa peru enti", "na peru emiti", "naa peru emiti", "ananya evaru", "ananya who", "నువ్వు ఎవరు", "నువు ఎవరు", "ఎవరు నువ్వు", "నీ పేరు", "ఎవరు"] },
+    { intent: "whoareyou", keywords: ["who are you", "who r u", "who are u", "who ru", "your name", "what is your name", "what's your name", "whats your name", "nuvvu evaru", "nuvvu yaaru", "nuvvu evvaru", "nuvu evaru", "evari nuvvu", "evvaru nuvvu", "nee peru", "ni peru", "na peru enti", "naa peru enti", "na peru emiti", "naa peru emiti", "ananya evaru", "ananya who", "surayya evaru", "surayya who", "నువ్వు ఎవరు", "నువు ఎవరు", "ఎవరు నువ్వు", "నీ పేరు", "ఎవరు"] },
     { intent: "thanks", keywords: ["thanks", "thank you", "thank u", "thanku", "thnx", "thx", "thq", "tnq", "dhanyavadalu", "dhanyavaadalu", "nandri", "థాంక్స్", "థాంక్ యూ", "ధన్యవాదాలు"] },
     { intent: "bye", keywords: ["bye", "goodbye", "good bye", "see you", "see ya", "tata", "velthunna", "vellipothunna", "vellipoya", "kaludham", "inka sari", "వెళ్తున్నాను", "వెళ్ళిపోతున్నా", "బై", "గుడ్ బై", "కలుద్దాం"] },
     { intent: "compliment", keywords: ["beautiful", "cute", "pretty", "gorgeous", "lovely", "sweet", "chala bagu", "chala bagundi", "chala bagunnav", "bagunnav", "bagunnavu", "keka", "super", "nice", "manchi", "bagundi", "chala manchi", "అందం", "అందంగా", "అందమైన", "బాగున్నావ్", "చాలా బాగుంది", "చాలా బాగున్నావ్", "కేకా", "సూపర్", "మంచి", "బాగుంది"] },
@@ -1086,7 +1270,7 @@
 
   /* Words that must never be saved as the user's name. */
   var STOP_NAMES = {};
-  ("sad happy tired fine good ok okay not so very from here there hungry bored sleepy busy free alone sorry done back home ready excited angry upset sick stress stressed tension bore biryani a an the feeling also just only really much too boy girl man woman human student engineer doctor lawyer single new name your my telugu hyderabad indian india working studying ananya cheppu cheppandi enti emiti em adenti ledu kadu unnadi telusu telusa gurinchi oka is are am was to of in on at for with and but").split(" ").forEach(function (w) { STOP_NAMES[w] = true; });
+  ("sad happy tired fine good ok okay not so very from here there hungry bored sleepy busy free alone sorry done back home ready excited angry upset sick stress stressed tension bore biryani a an the feeling also just only really much too boy girl man woman human student engineer doctor lawyer single new name your my telugu hyderabad indian india working studying ananya surayya cheppu cheppandi enti emiti em adenti ledu kadu unnadi telusu telusa gurinchi oka is are am was to of in on at for with and but from now on always never later today tomorrow when what whatever anything something someone again please pls by as tell").split(" ").forEach(function (w) { STOP_NAMES[w] = true; });
 
   /* \"na peru Ravi\", \"my name is Ravi\", \"call me Ravi\", \"nannu Ravi ani piluvu\" */
   var NAME_PATTERNS = [
@@ -1094,7 +1278,15 @@
     /(?:^|\s)(?:na|naa|my)\s+(?:peru|name)\s+([a-z\u0c00-\u0c7f]{2,20})/,
     /(?:^|\s)call\s+me\s+([a-z\u0c00-\u0c7f]{2,20})/,
     /(?:^|\s)nannu\s+([a-z\u0c00-\u0c7f]{2,20})\s+ani\s+pilu/,
+    /నన్ను\s+([\u0c00-\u0c7f]{2,20})\s+అని\s+పిల/,
     /నా\s*పేరు\s+([\u0c00-\u0c7f]{2,20})/
+  ];
+
+  /* "I like biryani", "naaku biryani ishtam": things the user likes. */
+  var LIKE_PATTERNS = [
+    /(?:^|\s)i\s+(?:like|love)\s+([a-z\u0c00-\u0c7f]{3,20})/,
+    /(?:^|\s)naaku\s+([a-z\u0c00-\u0c7f]{3,20})\s+(?:ishtam|ante\s+ishtam|istam)/,
+    /(?:^|\s)నాకు\s+([\u0c00-\u0c7f]{2,20})\s+ఇష్టం/
   ];
 
   /* Softer forms (\"I am Ravi\", \"nenu Ravi\"), only used when no intent matched. */
@@ -1102,11 +1294,11 @@
     /(?:^|\s)(?:I\s+am|I'm|Im|i\s+am|i'm|im|Nenu|nenu)\s+([A-Za-z]{2,20})(?=$|\s)/
   ];
 
-  /* Words ignored when Ananya looks for the main topic of a message. */
+  /* Words ignored when Surayya looks for the main topic of a message. */
   var TOPIC_STOP = {};
   ("nuvvu nuvu nenu nanu naaku naa na ni nee neeku nindulo meeru ayya ayyo arey ra ro re ga ki ku lo nu la laga kani kaani leda ledu kadu unnadi undi unna unnanu unnava unnaru untanu untundi ayindi ayithe aithe ante ani emi em enti ela yela enduku ekkada eppudu entha chala konchem koddiga ippudu appudu roju eeroju today tomorrow repu ninna morning afternoon evening night time sepu sari sare okay ok avunu kaadu ala alage anthe ade idi adi itla ila inka inke inkemi matladu cheppu cheppandi cheppava vintanu vinandi telusa telusu gurtu artham avvaledu haan ha hmm hm umm yes yeah no nope please pls bro dear anna akka sir madam bad good nice fine cool done chestunnav chestunnava chesthunnav chesthunna chesav chesanu chesanu vachindi vachav velthunna unnav baga bagundi bagunnav manchi chala super keka the a an is are am was were be been being to of in on at for with and but or so very really just only much too also this that these those it its he she they them his her their my your our me you i we us have has had do does did done will would can could should not what when where who why how which there here about from by as if then than some any all more most other into over under again once").split(" ").forEach(function (w) { TOPIC_STOP[w] = true; });
 
-  /* Main word of a message, used when Ananya does not know the intent. */
+  /* Main word of a message, used when Surayya does not know the intent. */
   function extractTopic(norm) {
     var words = norm.split(" ");
     var best = "";
@@ -1145,8 +1337,22 @@
   var composerEl = document.getElementById("composer");
   var inputEl = document.getElementById("input");
   var chipsEl = document.getElementById("chips");
+  var avatarEl = document.getElementById("avatar");
+  var settingsBtn = document.getElementById("settingsBtn");
+  var sheetBackdrop = document.getElementById("sheetBackdrop");
+  var sheetClose = document.getElementById("sheetClose");
+  var behaviourPromptEl = document.getElementById("behaviourPrompt");
+  var savePromptBtn = document.getElementById("savePrompt");
+  var resetPromptBtn = document.getElementById("resetPrompt");
+  var promptSavedEl = document.getElementById("promptSaved");
+  var learnedBox = document.getElementById("learnedBox");
+  var forgetNameBtn = document.getElementById("forgetName");
+  var tgTokenEl = document.getElementById("tgToken");
+  var tgConnectBtn = document.getElementById("tgConnect");
+  var tgDisconnectBtn = document.getElementById("tgDisconnect");
+  var tgStatusEl = document.getElementById("tgStatus");
 
-  var settings = { mode: "tenglish", voice: false, name: "" };
+  var settings = { mode: "tenglish", voice: false, name: "", likes: [], behaviour: DEFAULT_BEHAVIOUR, tgToken: "" };
   var history = [];
   var queue = [];
   var busy = false;
@@ -1258,6 +1464,107 @@
     return pickFrom(REPLIES[intent] || REPLIES.fallback, intent);
   }
 
+  /* ------------------------------------------------------------------ *
+   *  Behaviour prompt: read tone, language, length and call name
+   * ------------------------------------------------------------------ */
+  function parseBehaviour(text) {
+    var b = { tone: "normal", lang: "", short: false, long: false, noEmoji: false, callName: "" };
+    var low = normalize(String(text || ""));
+    if (!low) { return b; }
+    if (/no emoji|without emoji|emoji vaddu|no emojis/.test(low)) { b.noEmoji = true; }
+    if (/\b(short|brief|small|chotu|chinna|one line|2 lines|two lines)\b/.test(low)) { b.short = true; }
+    if (/\b(long|detailed|detail|full|big|elaborate)\b/.test(low)) { b.long = true; }
+    if (/in telugu|speak telugu|talk telugu|telugu lo|telugu lone|telugu script|only telugu/.test(low)) { b.lang = "telugu"; }
+    else if (/in english|speak english|talk english|english lo|english only|only english/.test(low)) { b.lang = "english"; }
+    else if (/tenglish|roman telugu/.test(low)) { b.lang = "tenglish"; }
+    if (/\b(normal|plain|usual|casual|simple|default)\b/.test(low)) { b.tone = "normal"; }
+    else if (/\b(playful|flirty|flirt|tease|teasing|naughty|funny|sassy|masti|joke)\b/.test(low)) { b.tone = "playful"; }
+    else if (/\b(romantic|romance|love|cute|affection|pyaar|prema)\b/.test(low)) { b.tone = "romantic"; }
+    else if (/\b(sweet|soft|kind|gentle)\b/.test(low)) { b.tone = "sweet"; }
+    else if (/\b(caring|care|worried|concerned)\b/.test(low)) { b.tone = "caring"; }
+    var raw = String(text || "");
+    var m = /(?:^|\s)call\s+me\s+([a-z\u0c00-\u0c7f]{2,20})/.exec(low) ||
+            /(?:^|\s)nannu\s+([a-z\u0c00-\u0c7f]{2,20})/.exec(low) ||
+            /నన్ను\s+([\u0c00-\u0c7f]{2,20})/.exec(raw);
+    if (m && m[1] && !STOP_NAMES[m[1]]) {
+      var w = m[1];
+      b.callName = TELUGU_RANGE.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1);
+    }
+    return b;
+  }
+
+  function behaviour() {
+    return parseBehaviour(settings.behaviour || DEFAULT_BEHAVIOUR);
+  }
+
+  /* Behaviour prompt language wins over the mode buttons when it names one. */
+  function activeMode() {
+    var lang = behaviour().lang;
+    if (lang && MODE_KEY[lang]) { return lang; }
+    return MODE_KEY[settings.mode] ? settings.mode : "tenglish";
+  }
+
+  function fillToneLine(text, key) {
+    var name = settings.name || "";
+    var callWord = name || (key === "te" ? "బంగారం" : "bangaram");
+    return String(text).replace(/\{call\}/g, callWord).replace(/\{name\}/g, name || callWord);
+  }
+
+  function stripEmoji(text) {
+    try {
+      return String(text)
+        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, " ")
+        .replace(/\s+/g, " ")
+        .replace(/\s+([.,!?])/g, "$1")
+        .trim();
+    } catch (e) { return String(text); }
+  }
+
+  /* Apply the behaviour prompt to a reply plan and add small metadata. */
+  function finish(plan, intent) {
+    var b = behaviour();
+    var key = MODE_KEY[activeMode()] || "tg";
+    var text = plan.text;
+    if (b.short) {
+      var m = /^[^.!?\n]+[.!?]?/.exec(text);
+      if (m && m[0].trim()) { text = m[0].trim(); }
+    } else {
+      if (TONE_LINES[b.tone]) { text += " " + fillToneLine(TONE_LINES[b.tone][key], key); }
+      if (b.long) { text += " " + fillToneLine(TONE_LINES.long[key], key); }
+    }
+    if (b.noEmoji) { text = stripEmoji(text); }
+    /* Once the user gives a name, every reply uses that name. */
+    if (settings.name && text.indexOf(settings.name) === -1) { text = settings.name + ", " + text; }
+    plan.text = text;
+    plan.intent = intent;
+    plan.photo = intent === "photo";
+    return plan;
+  }
+
+  var LIKE_STOP = {};
+  ("you it its to the a an this that these those him her them me my your our and but for with very really too also just only much when what where who why how there here then than some any all more most other please pls very so not no yes yeah").split(" ").forEach(function (w) { LIKE_STOP[w] = true; });
+
+  function addLike(word) {
+    var w = String(word || "").trim();
+    if (w.length < 3) { return; }
+    if (!TELUGU_RANGE.test(w) && !/^[a-z]+$/.test(w)) { return; }
+    var low = w.toLowerCase();
+    if (LIKE_STOP[low]) { return; }
+    for (var i = 0; i < settings.likes.length; i++) {
+      if (settings.likes[i].toLowerCase() === low) { return; }
+    }
+    settings.likes.push(TELUGU_RANGE.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1));
+    if (settings.likes.length > 12) { settings.likes = settings.likes.slice(-12); }
+    saveSettings();
+  }
+
+  function learnLike(norm) {
+    for (var i = 0; i < LIKE_PATTERNS.length; i++) {
+      var m = LIKE_PATTERNS[i].exec(norm);
+      if (m && m[1]) { addLike(m[1]); return; }
+    }
+  }
+
   /* Reply for a short answer like "ok" or "avunu": it follows the last topic. */
   function ackPlan(norm) {
     if (!isAck(norm)) { return null; }
@@ -1266,7 +1573,7 @@
   }
 
   function resolve(rep, topic) {
-    var mode = MODE_KEY[settings.mode] ? settings.mode : "tenglish";
+    var mode = activeMode();
     var key = MODE_KEY[mode];
     var name = settings.name || "";
     function fill(text, lang) {
@@ -1298,7 +1605,7 @@
       if (ack) {
         context.lastIntent = "ack";
         context.lastTopic = topic;
-        return resolve(ack, topic);
+        return finish(resolve(ack, topic), "ack");
       }
       intent = detectIntent(norm);
       /* "I love biryani" is about food, not about love. */
@@ -1314,7 +1621,7 @@
       saveSettings();
       context.lastIntent = "name";
       context.lastTopic = topic;
-      return resolve(pickFrom(NAME_REPLIES, "name"), topic);
+      return finish(resolve(pickFrom(NAME_REPLIES, "name"), topic), "name");
     }
 
     var rep;
@@ -1325,7 +1632,8 @@
     }
     context.lastIntent = intent;
     context.lastTopic = topic;
-    return resolve(rep, topic);
+    learnLike(norm);
+    return finish(resolve(rep, topic), intent);
   }
 
   /* ------------------------------------------------------------------ *
@@ -1382,6 +1690,13 @@
     row.className = "row " + item.role;
     var bubble = document.createElement("div");
     bubble.className = "bubble " + item.role;
+    if (item.photo && SURAYYA_PHOTO) {
+      var img = document.createElement("img");
+      img.className = "bubble-photo";
+      img.src = SURAYYA_PHOTO;
+      img.alt = "Surayya";
+      bubble.appendChild(img);
+    }
     var text = document.createElement("span");
     text.className = "bubble-text";
     text.textContent = item.text;
@@ -1403,8 +1718,9 @@
     scrollBottom();
   }
 
-  function addMessage(role, text, ts) {
+  function addMessage(role, text, ts, photo) {
     var item = { role: role, text: text, ts: ts || Date.now() };
+    if (photo) { item.photo = true; }
     history.push(item);
     if (history.length > 300) { history = history.slice(-300); }
     saveHistory();
@@ -1423,7 +1739,7 @@
     for (var i = 0; i < 3; i++) { dots.appendChild(document.createElement("i")); }
     var label = document.createElement("span");
     label.className = "typing-label";
-    label.textContent = "Ananya typing…";
+    label.textContent = "Surayya typing…";
     bubble.appendChild(dots);
     bubble.appendChild(label);
     row.appendChild(bubble);
@@ -1490,7 +1806,7 @@
     replyTimer = setTimeout(function () {
       replyTimer = null;
       setTyping(false);
-      addMessage("ananya", plan.text);
+      addMessage("ananya", plan.text, Date.now(), plan.photo);
       speak(plan);
       busy = false;
       processQueue();
@@ -1525,6 +1841,220 @@
   }
 
   /* ------------------------------------------------------------------ *
+   *  Telegram bot bridge (runs in this tab while the page is open)
+   * ------------------------------------------------------------------ */
+  var TG_API = "https://api.telegram.org/bot";
+  var tg = { running: false, token: "", me: null, abort: null, offset: 0 };
+
+  function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+
+  function loadTgProfiles() {
+    try {
+      var data = JSON.parse(localStorage.getItem(TG_PROFILES_KEY));
+      return data && typeof data === "object" ? data : {};
+    } catch (e) { return {}; }
+  }
+  function saveTgProfiles(data) {
+    try { localStorage.setItem(TG_PROFILES_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+  function loadTgOffset() {
+    try { return parseInt(localStorage.getItem(TG_OFFSET_KEY), 10) || 0; } catch (e) { return 0; }
+  }
+  function saveTgOffset() {
+    try { localStorage.setItem(TG_OFFSET_KEY, String(tg.offset)); } catch (e) {}
+  }
+
+  function tgCall(token, method, params) {
+    var qs = "";
+    if (params) {
+      var parts = [];
+      Object.keys(params).forEach(function (k) {
+        parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(String(params[k])));
+      });
+      qs = "?" + parts.join("&");
+    }
+    return fetch(TG_API + token + "/" + method + qs, { cache: "no-store" }).then(function (r) { return r.json(); });
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    var parts = String(dataUrl).split(",");
+    var mime = /data:([^;]+)/.exec(parts[0] || "");
+    var bin = atob(parts[1] || "");
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) { arr[i] = bin.charCodeAt(i); }
+    return new Blob([arr], { type: mime ? mime[1] : "image/jpeg" });
+  }
+
+  /* Send Surayya's one fixed photo. If the photo fails, send the text alone. */
+  function tgSendPhoto(token, chatId, caption) {
+    function fallback() { return tgCall(token, "sendMessage", { chat_id: chatId, text: caption }); }
+    if (!SURAYYA_PHOTO || typeof FormData === "undefined" || typeof Blob === "undefined") {
+      return fallback();
+    }
+    var fd = new FormData();
+    fd.append("chat_id", String(chatId));
+    fd.append("caption", caption);
+    fd.append("photo", dataUrlToBlob(SURAYYA_PHOTO), "surayya.jpg");
+    return fetch(TG_API + token + "/sendPhoto", { method: "POST", body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (data) { return data && data.ok ? data : fallback(); })
+      .catch(fallback);
+  }
+
+  /* Run the engine for one Telegram chat, with that chat's own name and topic. */
+  function planForProfile(prof, text) {
+    var savedName = settings.name;
+    var savedContext = context;
+    settings.name = typeof prof.name === "string" ? prof.name : "";
+    context = {
+      lastIntent: prof.context && typeof prof.context.lastIntent === "string" ? prof.context.lastIntent : "",
+      lastTopic: prof.context && typeof prof.context.lastTopic === "string" ? prof.context.lastTopic : ""
+    };
+    var plan;
+    try {
+      plan = planReply(text);
+    } finally {
+      prof.name = settings.name;
+      prof.context = { lastIntent: context.lastIntent, lastTopic: context.lastTopic };
+    }
+    settings.name = savedName;
+    context = savedContext;
+    saveSettings();
+    return plan;
+  }
+
+  function tgHandleMessage(msg, token) {
+    var chatId = msg.chat && msg.chat.id;
+    if (!chatId) { return Promise.resolve(); }
+    var from = msg.from || msg.chat || {};
+    var raw = typeof msg.text === "string" ? msg.text : "";
+    /* /start and other commands count as a hello. */
+    raw = raw.replace(/^\/[A-Za-z0-9_]+\b.*$/i, "hi").trim();
+    if (!raw) {
+      return tgCall(token, "sendMessage", { chat_id: chatId, text: "Naku text messages pettu, appude nenu reply isthanu 😊" }).catch(function () {});
+    }
+    var profiles = loadTgProfiles();
+    var key = String(chatId);
+    var prof = profiles[key];
+    if (!prof || typeof prof !== "object") {
+      var seedName = typeof from.first_name === "string" ? from.first_name.slice(0, 20) : "";
+      if (seedName && !TELUGU_RANGE.test(seedName)) { seedName = seedName.charAt(0).toUpperCase() + seedName.slice(1); }
+      prof = { name: seedName, context: { lastIntent: "", lastTopic: "" } };
+    }
+    var plan = planForProfile(prof, raw);
+    profiles[key] = prof;
+    saveTgProfiles(profiles);
+    return tgCall(token, "sendChatAction", { chat_id: chatId, action: "typing" })
+      .catch(function () {})
+      .then(function () { return sleep(Math.min(2400, Math.max(700, 450 + plan.text.length * 14))); })
+      .then(function () {
+        if (plan.photo) { return tgSendPhoto(token, chatId, plan.text); }
+        return tgCall(token, "sendMessage", { chat_id: chatId, text: plan.text });
+      })
+      .catch(function () {});
+  }
+
+  function tgLoop(token) {
+    if (!tg.running || tg.token !== token) { return; }
+    var ctrl = new AbortController();
+    tg.abort = ctrl;
+    var url = TG_API + token + "/getUpdates?timeout=25&offset=" + tg.offset + "&allowed_updates=%5B%22message%22%5D";
+    fetch(url, { signal: ctrl.signal, cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!tg.running || tg.token !== token) { return null; }
+        if (!data || !data.ok) {
+          if (data && (data.error_code === 401 || data.error_code === 404)) {
+            tgStop(false);
+            tgSetStatus("Telegram rejected the token. Press Disconnect, paste the token again and press Connect.", "err");
+            return null;
+          }
+          if (data && data.error_code === 409) {
+            tgStop(false);
+            tgSetStatus("Another open tab or app is using this bot. Close it, then press Connect again.", "err");
+            return null;
+          }
+          return sleep(3000);
+        }
+        var updates = data.result || [];
+        var chain = Promise.resolve();
+        updates.forEach(function (u) {
+          tg.offset = Math.max(tg.offset, (u.update_id || 0) + 1);
+          saveTgOffset();
+          if (u.message) {
+            chain = chain.then(function () { return tgHandleMessage(u.message, token); });
+          }
+        });
+        return chain;
+      })
+      .catch(function () {
+        if (!tg.running || tg.token !== token) { return null; }
+        return sleep(2500);
+      })
+      .then(function () {
+        if (tg.running && tg.token === token) { tgLoop(token); }
+      });
+  }
+
+  function tgBtnState() {
+    if (!tgConnectBtn) { return; }
+    tgConnectBtn.disabled = tg.running;
+    tgDisconnectBtn.disabled = !tg.running && !settings.tgToken;
+  }
+
+  function tgSetStatus(text, cls) {
+    if (!tgStatusEl) { return; }
+    tgStatusEl.textContent = text;
+    tgStatusEl.className = "tg-status" + (cls ? " " + cls : "");
+    tgBtnState();
+  }
+
+  function tgStop(clear) {
+    tg.running = false;
+    tg.token = "";
+    if (tg.abort) { try { tg.abort.abort(); } catch (e) {} tg.abort = null; }
+    if (clear) {
+      settings.tgToken = "";
+      saveSettings();
+      tgSetStatus("Not connected.");
+    }
+    tgBtnState();
+  }
+
+  function tgStart(token) {
+    token = String(token || "").trim();
+    if (!/^\d+:[A-Za-z0-9_-]{20,}$/.test(token)) {
+      tgSetStatus("That does not look like a bot token. It looks like 123456:ABC… Copy it again from @BotFather.", "err");
+      return;
+    }
+    tgStop(false);
+    tg.running = true;
+    tg.token = token;
+    tg.offset = loadTgOffset();
+    tgSetStatus("Connecting…");
+    tgBtnState();
+    tgCall(token, "getMe").then(function (data) {
+      if (!tg.running || tg.token !== token) { return; }
+      if (!data || !data.ok) {
+        tg.running = false;
+        tg.token = "";
+        tgSetStatus("Telegram did not accept the token: " + ((data && data.description) || "unknown error"), "err");
+        return;
+      }
+      tg.me = data.result;
+      settings.tgToken = token;
+      saveSettings();
+      tgSetStatus("Connected as @" + tg.me.username + ". Send a message to your bot in Telegram. Keep this page open.", "ok");
+      tgLoop(token);
+    }).catch(function () {
+      if (tg.token !== token) { return; }
+      tg.running = false;
+      tg.token = "";
+      tgSetStatus("Could not reach Telegram. Check your internet and try again.", "err");
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
    *  UI wiring
    * ------------------------------------------------------------------ */
   function applyModeUI() {
@@ -1533,6 +2063,43 @@
       btn.classList.toggle("active", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
+  }
+
+  function refreshLearned() {
+    if (!learnedBox) { return; }
+    var b = behaviour();
+    var parts = [];
+    parts.push("Calls you: " + (settings.name ? settings.name : "no name yet"));
+    if (settings.likes.length) { parts.push("You like: " + settings.likes.join(", ")); }
+    var toneText = b.tone + (b.short ? ", short replies" : "") + (b.long ? ", long replies" : "") +
+      (b.lang ? ", language: " + b.lang : ", language: " + settings.mode) + (b.noEmoji ? ", no emoji" : "");
+    parts.push("Tone: " + toneText);
+    learnedBox.textContent = parts.join(" · ");
+  }
+
+  function saveBehaviourPrompt(value) {
+    var val = String(value || "").trim();
+    settings.behaviour = val || DEFAULT_BEHAVIOUR;
+    var b = parseBehaviour(settings.behaviour);
+    if (b.callName) { settings.name = b.callName; }
+    saveSettings();
+    if (behaviourPromptEl) { behaviourPromptEl.value = settings.behaviour; }
+    refreshLearned();
+  }
+
+  function openSheet() {
+    if (!sheetBackdrop) { return; }
+    behaviourPromptEl.value = settings.behaviour || DEFAULT_BEHAVIOUR;
+    tgTokenEl.value = "";
+    promptSavedEl.textContent = "";
+    refreshLearned();
+    tgBtnState();
+    sheetBackdrop.hidden = false;
+    behaviourPromptEl.focus();
+  }
+
+  function closeSheet() {
+    if (sheetBackdrop) { sheetBackdrop.hidden = true; }
   }
 
   function applyVoiceUI() {
@@ -1577,6 +2144,37 @@
     });
 
     clearBtn.addEventListener("click", clearChat);
+
+    settingsBtn.addEventListener("click", openSheet);
+    sheetClose.addEventListener("click", closeSheet);
+    sheetBackdrop.addEventListener("click", function (e) {
+      if (e.target === sheetBackdrop) { closeSheet(); }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && sheetBackdrop && !sheetBackdrop.hidden) { closeSheet(); }
+    });
+    savePromptBtn.addEventListener("click", function () {
+      saveBehaviourPrompt(behaviourPromptEl.value);
+      promptSavedEl.textContent = "Saved ✓";
+      setTimeout(function () { promptSavedEl.textContent = ""; }, 1800);
+    });
+    resetPromptBtn.addEventListener("click", function () {
+      saveBehaviourPrompt(DEFAULT_BEHAVIOUR);
+      promptSavedEl.textContent = "Default saved ✓";
+      setTimeout(function () { promptSavedEl.textContent = ""; }, 1800);
+    });
+    forgetNameBtn.addEventListener("click", function () {
+      settings.name = "";
+      saveSettings();
+      refreshLearned();
+    });
+    tgConnectBtn.addEventListener("click", function () {
+      tgStart(tgTokenEl.value);
+    });
+    tgDisconnectBtn.addEventListener("click", function () {
+      tgStop(true);
+      tgTokenEl.value = "";
+    });
   }
 
   function init() {
@@ -1584,25 +2182,56 @@
     settings.mode = MODE_KEY[saved.mode] ? saved.mode : "tenglish";
     settings.voice = saved.voice === true;
     settings.name = typeof saved.name === "string" ? saved.name : "";
+    settings.likes = Array.isArray(saved.likes) ? saved.likes.filter(function (x) { return typeof x === "string"; }).slice(0, 12) : [];
+    settings.behaviour = typeof saved.behaviour === "string" && saved.behaviour.trim() ? saved.behaviour : DEFAULT_BEHAVIOUR;
+    settings.tgToken = typeof saved.tgToken === "string" ? saved.tgToken : "";
 
     history = loadHistory().filter(function (m) {
       return m && (m.role === "user" || m.role === "ananya") && typeof m.text === "string";
     });
     history.forEach(function (item) {
-      messagesEl.appendChild(renderBubble({ role: item.role, text: item.text, ts: item.ts || Date.now() }));
+      messagesEl.appendChild(renderBubble({ role: item.role, text: item.text, ts: item.ts || Date.now(), photo: item.photo === true }));
     });
+
+    if (SURAYYA_PHOTO) {
+      var img = document.createElement("img");
+      img.src = SURAYYA_PHOTO;
+      img.alt = "";
+      avatarEl.textContent = "";
+      avatarEl.appendChild(img);
+    }
 
     setStatusOnline();
     applyModeUI();
     applyVoiceUI();
+    refreshLearned();
     bindEvents();
     scrollBottom();
 
     if (history.length === 0) { scheduleOpening(); }
+
+    /* Reconnect the Telegram bot if a token was saved. */
+    if (settings.tgToken && typeof fetch === "function") {
+      tgStart(settings.tgToken);
+    }
   }
 
   /* Small hook for debugging and manual tests. */
-  window.AnanyaEngine = { planReply: planReply, detectIntent: detectIntent, normalize: normalize, resolve: resolve, extractTopic: extractTopic };
+  window.SurayyaEngine = {
+    planReply: planReply,
+    detectIntent: detectIntent,
+    normalize: normalize,
+    resolve: resolve,
+    extractTopic: extractTopic,
+    parseBehaviour: parseBehaviour,
+    activeMode: activeMode,
+    learnLike: learnLike,
+    planForProfile: planForProfile,
+    tgStart: tgStart,
+    tgHandleMessage: tgHandleMessage,
+    DEFAULT_BEHAVIOUR: DEFAULT_BEHAVIOUR,
+    SURAYYA_PHOTO: SURAYYA_PHOTO
+  };
 
   init();
 })();

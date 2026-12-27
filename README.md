@@ -1,27 +1,57 @@
-# Ananya 💗 — Telugu AI Girlfriend Chat
+# Surayya 💗 — Telugu AI Girlfriend Chat + Telegram Bot
 
-A single-file, ready-to-host chat companion who talks like a sweet Telugu girlfriend from Hyderabad. She speaks **Tenglish** (Roman Telugu + English), switches to **Telugu script** or an **English mix** on demand, and keeps every chat in your browser.
+A single-file, ready-to-host chat companion who talks like a sweet Telugu girlfriend from Hyderabad. She speaks **Tenglish** (Roman Telugu + English), switches to **Telugu script** or an **English mix**, learns what you ask her to call you, follows a behaviour prompt you can edit any time, sends her own photo, and can reply to you on **Telegram** through your own bot token.
 
-No build step. No dependencies. No API key. Just one `index.html`.
+No build step. No dependencies. No server. Just one `index.html`.
 
-> Live demo (after you enable GitHub Pages): `https://<username>.github.io/ai-telugu-girlfriend/`
+> Live site: `https://moneshteja.github.io/ai-telugu-girlfriend/`
 
 ---
 
 ## Features
 
-- **Chat UI** — pink gradient header, "A" avatar, "Ananya 💗", "online • Hyderabad nunchi" status, pink chat bubbles and timestamps. Full-screen on mobile, soft pink card on desktop.
-- **Typing indicator** — "Ananya typing…" with a natural, reply-length based delay.
+- **Chat UI** — pink gradient header with Surayya's photo, "Surayya 💗", "online • Hyderabad nunchi" status, pink chat bubbles and timestamps. Full-screen on mobile, soft pink card on desktop.
+- **Typing indicator** — "Surayya typing…" with a natural, reply-length based delay.
 - **3 language modes** — Tenglish (default), తెలుగు script, English mix. Switch from the row under the header.
-- **Quick-reply chips** — `Hi bangaram 💗`, `Nuvvu em chestunnav?`, `Naku bore kodtundi`, `Naku sad ga undi`, `Oka joke cheppu`, `Paata suggest cheyyi`, `Ninnu miss avuthunna`.
-- **Rule-based reply engine** — detects intent from English, Roman Telugu and Telugu-script keywords, with several varied replies for each intent:
-  greeting, how are you, sad/lonely, miss you, love, playful flirt, bored, joke, song/paata, food/biryani, already ate, "em chestunnav", tired/stress, office/college/exam, sick/fever, happy news, movie, angry, sorry, good morning, good night, who are you, thanks, compliments, goodbye.
-- **Context-aware replies** — Ananya follows your chat, not a fixed script. New topics (office, exam, fever, movie, good news, anger) get their own answers. Short replies like `ok`, `sare`, `avunu`, `hmm` are answered based on what she just said. When a message is unclear, she repeats a word you wrote (e.g. "'chennai' gurinchi cheppav... inka cheppu") instead of changing the subject. She never repeats the same reply twice in a row.
-- **localStorage memory** — chat history (with a **Clear** button), language mode, voice setting, and the user's name learned from `na peru <name>` (also "my name is …", "call me …", or a capitalised "Nenu Ravi").
-- **Voice replies (optional)** — speechSynthesis, toggled with the 🔊 button in the header. Uses a `te-IN` voice for Telugu / Tenglish and `en-IN` for English when the device has one.
+- **Quick-reply chips** — `Hi bangaram 💗`, `Nuvvu em chestunnav?`, `Naku bore kodtundi`, `Naku sad ga undi`, `Oka joke cheppu`, `Paata suggest cheyyi`, `Nee photo pettu 📸`, `Ninnu miss avuthunna`.
+- **Rule-based reply engine** — detects intent from English, Roman Telugu and Telugu-script keywords, with several varied replies for each intent: greeting, how are you, sad, miss you, love, playful flirt, bored, joke, song, food, already ate, busy/office, sick, happy news, movie, angry, sorry, doing, tired, good morning, good night, who are you, thanks, compliments, goodbye, **photo/selfie**.
+- **Context-aware replies** — Surayya follows your chat. Short replies like `ok`, `sare`, `avunu`, `hmm` are answered based on what she just said. Unclear messages repeat a word you wrote instead of changing the subject. She never repeats the same reply twice in a row.
+- **Name learning** — say `call me Ravi`, `from now call me Anna`, `na peru Ravi`, `nannu Chintu ani pilu`, `నా పేరు రవి`, `my name is Ravi`, or a capitalised `Nenu Ravi`. After that **every reply calls you by that name only** (never "bangaram"). Places like "nenu chennai lo unna" do not change your name. She also remembers things you say you like (`I like biryani`, `naaku tea ishtam`).
+- **Behaviour prompt (editable)** — open **⚙ Setup** in the header. The default prompt is a normal, sweet tone. Change it any time; she uses it from the next reply:
+  - Tone: `normal`, `sweet`, `romantic`, `playful`, `caring`
+  - Length: `short` / `brief` / `one line`, or `long` / `detailed`
+  - Language: `Speak in Telugu`, `Speak in English`, `Talk in Tenglish` (overrides the mode buttons)
+  - Call name: `Call me Anna from now`
+  - `No emoji`
+  - **Default** button restores the default prompt.
+- **Her photo (fixed face)** — one embedded illustrated portrait of Surayya. She sends the same photo every time you ask (`nee photo pettu`, `selfie`, `photo`, `picture`, `ఫోటో`), in the web chat and on Telegram. Her face never changes. The same picture is her avatar in the web chat. To use a different picture, replace the base64 in `SURAYYA_PHOTO` in `index.html` (480×640 JPEG).
+- **Telegram bot (set up in the web app)** — open **⚙ Setup → Telegram bot**, paste a bot token from @BotFather, press **Connect**. Then chat with your bot in Telegram; Surayya answers there with the same brain, your learned name, likes and behaviour prompt. See below.
+- **localStorage memory** — chat history (with a **Clear** button), language mode, voice setting, learned name and likes, behaviour prompt, Telegram token and Telegram chat memory. All stay in this browser.
+- **Voice replies (optional)** — speechSynthesis, toggled with the 🔊 button in the header.
 - **Time-aware opening greeting** — good morning, afternoon, evening or night, depending on the device clock.
-- **Privacy** — Ananya is a fictional adult AI companion. Everything stays in your browser; nothing is sent to any server.
-- **Responsive** — mobile-first, works on any phone, tablet or desktop browser.
+- **Privacy** — Surayya is a fictional adult AI companion (24, Hyderabad). Chats and settings stay in your browser. Nothing goes to a server except the Telegram Bot API calls you turn on with your own token.
+
+---
+
+## Connect the Telegram bot
+
+1. Open the live site and press **⚙** in the header.
+2. In Telegram, open a chat with **@BotFather**, send `/newbot`, pick a name and username. BotFather gives you a token like `123456:ABC…`.
+3. Paste the token in **Telegram bot** and press **Connect**. The status line changes to `Connected as @your_bot.`
+4. Open your new bot in Telegram, press **Start** and send a message. Surayya replies there.
+
+How it works and limits:
+
+- The bot runs **inside the web page**. The page sends the bot token to `api.telegram.org`, collects new messages and sends replies. **Keep the page open in a tab** (phone or computer). When the page is closed, the bot is offline and stores your messages until the page opens again. Reopening the page reconnects automatically.
+- Press **Disconnect** to forget the token in this browser.
+- If you open the site in two tabs, only one can read the bot. The second tab shows a message; close it and reconnect.
+- Each Telegram chat has its own memory (name, last topic). The name she learns in Telegram is kept for that chat; the web chat name stays separate.
+- The token is saved only in this browser's localStorage. Anyone who uses this browser can read it. Do not connect on a shared device.
+- **Test the token first**: @BotFather is the only official source. A wrong token shows `Telegram did not accept the token`.
+
+### Why not WhatsApp?
+
+WhatsApp chat bots need the **WhatsApp Business Cloud API** from Meta: a Meta Business account, a business phone number, and a **webhook server** that stays online with a public HTTPS URL. A static page on GitHub Pages cannot run that server, so WhatsApp cannot be set up from this page. Telegram needs only a token and works from the page, so Telegram is the best option here.
 
 ---
 
@@ -53,7 +83,7 @@ No install, no build, no environment variables.
    ```bash
    git init -b main
    git add index.html README.md
-   git commit -m "Ananya: Telugu AI girlfriend chat"
+   git commit -m "Surayya: Telugu girlfriend chat + Telegram bot"
    git remote add origin https://github.com/<username>/ai-telugu-girlfriend.git
    git push -u origin main
    ```
@@ -76,15 +106,18 @@ Every later push to `main` updates the live site automatically.
 Open `index.html` in any editor. Everything is in one file.
 
 - **Replies and keywords** — inside the `<script>` tag:
-  - `REPLIES` holds every intent with `tg` (Tenglish), `te` (Telugu script) and `en` (English) versions. `{call}` becomes the user's name, or "bangaram".
+  - `REPLIES` holds every intent with `tg` (Tenglish), `te` (Telugu script) and `en` (English) versions. `{call}` becomes your learned name, or "bangaram".
   - `INTENTS` maps keywords to intents. Add a keyword to an existing list, or add a new intent.
   - `FALLBACK_TOPIC` holds the topic-echo replies; `ACK_CONTEXT` holds the replies to short answers, one per last topic.
   - `NAME_REPLIES` and `OPENINGS` hold the name reply and the time-aware greetings.
-- **Look** — edit the CSS variables and colors in the `<style>` block at the top (header gradient, bubble colors, `.phone` width on desktop).
+- **Behaviour prompt** — `DEFAULT_BEHAVIOUR` is the starting prompt. `parseBehaviour` reads tone, length, language, no-emoji and call name. `TONE_LINES` holds the extra lines added for each tone.
+- **Her photo** — `SURAYYA_PHOTO` is a base64 JPEG data URL. Replace the text after `data:image/jpeg;base64,` with your own 480×640 JPEG (base64).
+- **Telegram bridge** — functions `tgStart`, `tgLoop`, `tgHandleMessage`, `tgSendPhoto`, `planForProfile` in the `<script>` tag. The bot uses `getUpdates` long polling, `sendMessage`, `sendChatAction` and `sendPhoto` from `api.telegram.org`.
+- **Look** — edit the colors in the `<style>` block at the top (header gradient, bubble colors, `.phone` width on desktop).
 - **Quick-reply chips** — edit or add `<button class="chip">` elements in `#chips`.
 
 ### Notes
 
 - **Voice** depends on the voices installed on the device. Android Chrome and most desktop browsers include a `te-IN` or `en-IN` voice; others fall back to the closest available voice, and some may stay silent. The setting is remembered in the browser.
-- **Data** lives in `localStorage` under `ananya.chat.v1` and `ananya.settings.v1`. Clearing site data or using the **Clear** button resets it. The learned name is kept after **Clear**; remove it by clearing site data.
-- **Content** is kept sweet, playful and clean. The reply engine is local and rule-based, so it does not call any AI model or network service, and no API key can leak from a public static page.
+- **Data** lives in `localStorage` under `ananya.chat.v1`, `ananya.settings.v1`, `surayya.tg.profiles.v1` and `surayya.tg.offset.v1`. Clearing site data resets everything. The learned name is kept after **Clear**; use **Setup → Forget my name** to remove it.
+- **Content** is kept sweet, playful and clean. The reply engine is local and rule-based, so it does not call any AI model. The only network calls are to Telegram, and only after you connect a bot token.
