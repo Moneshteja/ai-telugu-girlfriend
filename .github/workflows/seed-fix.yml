@@ -1,0 +1,29 @@
+name: seed-fix
+on:
+  push:
+    paths:
+      - .github/workflows/seed-fix.yml
+permissions:
+  contents: write
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch files
+        run: |
+          curl -fsSL -o index.html https://envs.sh/2uE2RQBf.txt
+          curl -fsSL -o README.md https://envs.sh/CWwe7rTt.txt
+          echo 'f113aee3c9de656fd9ecbc145d64b71486f9266915a857ec116a970adda552f3  index.html' | sha256sum -c -
+          echo 'ce63065392f197d13b162d64ed75b84d514b57bcce063dbf5fe8d1af7bf65c33  README.md' | sha256sum -c -
+      - name: Commit and push
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html README.md
+          if git diff --cached --quiet; then echo 'no change'; exit 0; fi
+          git commit -m 'Fix name learning and follow-ups; remove quick-reply chips'
+          git pull --rebase origin main
+          git push origin HEAD:main
