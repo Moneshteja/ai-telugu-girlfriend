@@ -1427,7 +1427,7 @@
   var tgStatusEl = document.getElementById("tgStatus");
   var tgBadgeEl = document.getElementById("tgBadge");
 
-  var settings = { mode: "tenglish", voice: false, name: "", likes: [], behaviour: DEFAULT_BEHAVIOUR, tgToken: "", tgBot: "", photoIdx: 0 };
+  var settings = { mode: "tenglish", voice: false, name: "", likes: [], behaviour: DEFAULT_BEHAVIOUR, tgToken: "", tgBot: "", tgPhoto: "", photoIdx: 0 };
   var history = [];
   var queue = [];
   var busy = false;
@@ -1966,7 +1966,7 @@
    *  Telegram bot bridge (runs in this tab while the page is open)
    * ------------------------------------------------------------------ */
   var TG_API = "https://api.telegram.org/bot";
-  var tg = { running: false, token: "", me: null, abort: null, offset: 0, err: "" };
+  var tg = { running: false, token: "", me: null, abort: null, offset: 0, err: "", avatar: "" };
 
   function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
@@ -2159,9 +2159,12 @@
     if (clear) {
       settings.tgToken = "";
       settings.tgBot = "";
+      settings.tgPhoto = "";
       tg.me = null;
+      tg.avatar = "";
       saveSettings();
       tgSetStatus("Not connected.");
+      showAvatar();
     }
     tgBtnState();
     tgUpdateBadge();
@@ -2177,7 +2180,7 @@
     tgStop(false);
     /* Save the token at once, so a reload or a network problem never loses it. */
     settings.tgToken = token;
-    if (tokenChanged) { settings.tgBot = ""; tg.me = null; }
+    if (tokenChanged) { settings.tgBot = ""; settings.tgPhoto = ""; tg.me = null; tg.avatar = ""; showAvatar(); }
     saveSettings();
     tg.running = true;
     tg.token = token;
@@ -2198,12 +2201,96 @@
       saveSettings();
       tgSetStatus("Connected as @" + tg.me.username + ". Send a message to your bot in Telegram. Keep this page open.", "ok");
       tgLoop(token);
+      tgLoadBotPhoto(token, tg.me);
     }).catch(function () {
       if (tg.token !== token) { return; }
       tg.running = false;
       tg.token = "";
       tgSetStatus("Token is saved, but Telegram could not be reached. Check your internet and press Connect again.", "err");
     });
+  }
+
+  /* The avatar shows the Telegram bot profile photo when a bot is connected.
+     Without a connected bot it shows Surayya's own photo. */
+  function showAvatar() {
+    if (!avatarEl) { return; }
+    /* Use the bot photo only when a bot token is connected; a saved copy stays
+       on screen while the page checks the token again. */
+    var src = (tg.running || settings.tgToken) ? (settings.tgPhoto || (tg.running ? tg.avatar : "")) : "";
+    if (!src) { src = SURAYYA_PHOTO || ""; }
+    avatarEl.textContent = "";
+    if (!src) { avatarEl.textContent = "S"; return; }
+    var img = document.createElement("img");
+    img.src = src;
+    img.alt = "";
+    avatarEl.appendChild(img);
+  }
+
+  function tgBotPhotoFileId(token, me) {
+    return tgCall(token, "getUserProfilePhotos", { user_id: me.id, limit: 1 }).then(function (data) {
+      var photos = data && data.ok && data.result && data.result.photos;
+      if (photos && photos.length && photos[0] && photos[0].length) {
+        return photos[0][photos[0].length - 1].file_id || "";
+      }
+      if (!me.username) { return ""; }
+      /* Fallback: read the bot chat photo by username. */
+      return tgCall(token, "getChat", { chat_id: "@" + me.username }).then(function (chat) {
+        var p = chat && chat.ok && chat.result && chat.result.photo;
+        return p ? (p.big_file_id || p.small_file_id || "") : "";
+      });
+    }).catch(function () { return ""; });
+  }
+
+  function tgFetchPhotoData(url) {
+    if (typeof fetch !== "function" || typeof FileReader === "undefined") { return Promise.resolve(""); }
+    return fetch(url, { cache: "no-store" })
+      .then(function (r) { return r && r.ok ? r.blob() : null; })
+      .then(function (blob) {
+        if (!blob) { return ""; }
+        return new Promise(function (resolve) {
+          try {
+            var fr = new FileReader();
+            fr.onload = function () { resolve(typeof fr.result === "string" ? fr.result : ""); };
+            fr.onerror = function () { resolve(""); };
+            fr.readAsDataURL(blob);
+          } catch (e) { resolve(""); }
+        });
+      })
+      .catch(function () { return ""; });
+  }
+
+  /* Fetch the profile photo of the connected bot and use it as the avatar. */
+  function tgLoadBotPhoto(token, me) {
+    if (!me || !me.id) { return Promise.resolve(); }
+    return tgBotPhotoFileId(token, me)
+      .then(function (fileId) {
+        if (!fileId) { return ""; }
+        return tgCall(token, "getFile", { file_id: fileId }).then(function (f) {
+          return f && f.ok && f.result && f.result.file_path ? f.result.file_path : "";
+        });
+      })
+      .catch(function () { return ""; })
+      .then(function (filePath) {
+        if (!filePath) { return ""; }
+        var url = "https://api.telegram.org/file/bot" + token + "/" + filePath;
+        /* Try to keep a local copy, so the avatar stays after the link expires. */
+        return tgFetchPhotoData(url).then(function (dataUrl) {
+          return dataUrl ? dataUrl : url;
+        });
+      })
+      .then(function (src) {
+        if (!tg.running || tg.token !== token) { return; }
+        if (src && src.indexOf("data:") === 0) {
+          settings.tgPhoto = src;
+          tg.avatar = "";
+        } else {
+          settings.tgPhoto = "";
+          tg.avatar = src || "";
+        }
+        saveSettings();
+        showAvatar();
+      })
+      .catch(function () {});
   }
 
   /* ------------------------------------------------------------------ *
@@ -2340,6 +2427,7 @@
     settings.behaviour = typeof saved.behaviour === "string" && saved.behaviour.trim() ? saved.behaviour : DEFAULT_BEHAVIOUR;
     settings.tgToken = typeof saved.tgToken === "string" ? saved.tgToken : "";
     settings.tgBot = typeof saved.tgBot === "string" ? saved.tgBot : "";
+    settings.tgPhoto = typeof saved.tgPhoto === "string" ? saved.tgPhoto : "";
     settings.photoIdx = typeof saved.photoIdx === "number" && saved.photoIdx >= 0 ? Math.floor(saved.photoIdx) % SURAYYA_PHOTOS.length : 0;
 
     history = loadHistory().filter(function (m) {
@@ -2349,13 +2437,7 @@
       messagesEl.appendChild(renderBubble({ role: item.role, text: item.text, ts: item.ts || Date.now(), photo: item.photo === true ? true : (typeof item.photo === "string" ? item.photo : false) }));
     });
 
-    if (SURAYYA_PHOTO) {
-      var img = document.createElement("img");
-      img.src = SURAYYA_PHOTO;
-      img.alt = "";
-      avatarEl.textContent = "";
-      avatarEl.appendChild(img);
-    }
+    showAvatar();
 
     setStatusOnline();
     applyModeUI();
