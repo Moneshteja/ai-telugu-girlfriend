@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ff5fa2">
-<meta name="description" content="Surayya — a sweet Tenglish chat companion from Hyderabad. Your chats stay in your browser.">
-<title>Surayya 💗 — Telugu AI Companion</title>
+<meta name="description" content="Tenglish Girlfriend — a sweet Tenglish chat companion from Hyderabad. Your chats stay in your browser.">
+<title>Tenglish Girlfriend 💗 — Telugu AI Companion</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -284,6 +284,34 @@
     box-shadow: 0 2px 8px rgba(192, 60, 115, .18);
   }
 
+  /* First-chat name chooser */
+  .name-card {
+    align-self: stretch;
+    padding: 12px 12px 10px;
+    border-radius: 18px;
+    border-bottom-left-radius: 6px;
+    background: linear-gradient(160deg, #ffe6f0 0%, #ffd5e5 100%);
+    box-shadow: 0 1px 2px rgba(192, 60, 115, .08);
+  }
+  .name-card p { margin: 0 0 8px; font-size: 14px; line-height: 1.45; color: #3b1f2b; }
+  .name-card-row { display: flex; gap: 8px; }
+  .name-card input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #ffc2d9;
+    border-radius: 999px;
+    background: #fff;
+    color: #3b1f2b;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+  }
+  .name-card input:focus { border-color: #ff6aa8; box-shadow: 0 0 0 3px rgba(255, 106, 168, .16); }
+  .name-card .btn { flex: 0 0 auto; padding: 9px 14px; }
+  #composer.is-locked { opacity: .55; }
+
   /* Settings sheet */
   .sheet-backdrop {
     position: fixed;
@@ -365,11 +393,11 @@
 </style>
 </head>
 <body>
-<main class="phone" aria-label="Chat with Surayya">
+<main class="phone" aria-label="Chat with Tenglish Girlfriend">
   <header class="top">
-    <div class="avatar" id="avatar" aria-hidden="true">S</div>
+    <div class="avatar" id="avatar" aria-hidden="true">T</div>
     <div class="who">
-      <h1>Surayya 💗</h1>
+      <h1 id="herNameTitle">Tenglish Girlfriend 💗</h1>
       <p id="status"><span class="dot" aria-hidden="true"></span>online • Hyderabad nunchi</p>
       <button id="tgBadge" class="tg-badge" type="button" title="Telegram bot settings" hidden></button>
     </div>
@@ -383,11 +411,11 @@
   <section id="messages" class="messages" aria-live="polite" aria-label="Chat messages"></section>
 
   <form id="composer" class="composer" autocomplete="off">
-    <input id="input" name="message" type="text" maxlength="500" placeholder="Message Surayya…" aria-label="Type a message" enterkeyhint="send">
+    <input id="input" name="message" type="text" maxlength="500" placeholder="Message Tenglish Girlfriend…" aria-label="Type a message" enterkeyhint="send">
     <button id="send" type="submit" aria-label="Send message" title="Send">➤</button>
   </form>
 
-  <p class="note">Surayya is a fictional adult AI companion (24, Hyderabad). Your chats and settings stay in this browser. A Telegram token, if you add one, is sent only to Telegram.</p>
+  <p class="note" id="noteText">Tenglish Girlfriend is a fictional adult AI companion (24, Hyderabad). Your chats and settings stay in this browser. A Telegram token, if you add one, is sent only to Telegram.</p>
 
   <div id="sheetBackdrop" class="sheet-backdrop" hidden>
     <section class="sheet" role="dialog" aria-modal="true" aria-label="Setup">
@@ -397,8 +425,19 @@
       </div>
 
       <div class="sheet-sec">
+        <h3>Her name</h3>
+        <p>Choose the name she uses for herself. The default name is <b>Tenglish Girlfriend</b>. Leave the box empty for the default.</p>
+        <input id="herNameInput" type="text" maxlength="24" placeholder="Tenglish Girlfriend" autocomplete="off" aria-label="Her name">
+        <div class="row-btns">
+          <button id="herNameSave" class="btn" type="button">Save name</button>
+          <button id="herNameDefault" class="btn alt" type="button">Default</button>
+          <span id="herNameSaved" class="mini-note" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="sheet-sec">
         <h3>Behaviour prompt</h3>
-        <p>Tell Surayya how to talk. She uses it from the next reply. By default she talks in a normal, sweet tone.</p>
+        <p>Tell her how to talk. She uses it from the next reply. By default she talks in a normal, sweet tone.</p>
         <textarea id="behaviourPrompt" rows="5" maxlength="800" aria-label="Behaviour prompt"></textarea>
         <div class="row-btns">
           <button id="savePrompt" class="btn" type="button">Save prompt</button>
@@ -423,7 +462,7 @@
           <li>Open Telegram and start a chat with <b>@BotFather</b>.</li>
           <li>Send <code>/newbot</code> and follow the steps. You get a bot token like <code>123456:ABC…</code>.</li>
           <li>Paste the token below and press <b>Connect</b>.</li>
-          <li>Open your new bot in Telegram, press Start, and send a message. Surayya replies there.</li>
+          <li>Open your new bot in Telegram, press Start, and send a message. She replies there.</li>
         </ol>
         <input id="tgToken" type="password" maxlength="120" placeholder="Bot token from BotFather" autocomplete="off" spellcheck="false" aria-label="Telegram bot token">
         <div class="row-btns">
@@ -452,6 +491,7 @@
   var DEFAULT_BEHAVIOUR = "Normal tone. Be a sweet, caring Telugu girlfriend from Hyderabad. Keep replies friendly and natural like real chat. Follow my language. Use the name I tell you.";
   /* Old default text (it named Tenglish, so it blocked the language follow). */
   var OLD_DEFAULT_BEHAVIOUR = "Normal tone. Be a sweet, caring Telugu girlfriend from Hyderabad. Keep replies friendly and natural like real chat and talk in Tenglish. Use the name I tell you.";
+  var DEFAULT_HER_NAME = "Tenglish Girlfriend";
   var TG_PROFILES_KEY = "surayya.tg.profiles.v1";
   var TG_OFFSET_KEY = "surayya.tg.offset.v1";
   /* Surayya's photo set. Every photo has the SAME face. Only her clothes and
@@ -974,19 +1014,19 @@
 
     whoareyou: [
       {
-        tg: "Nenu Surayya {call} 💗 Hyderabad nunchi, 24. Nenu nee kosam oka chinna companion — vintanu, navvisthanu, konchem tease chesthanu. Nuvvu naaku special.",
-        te: "నేను సురయ్య {call} 💗 హైదరాబాద్ నుంచి, 24. నేను నీ కోసం ఒక చిన్న కంపానియన్ — వింటాను, నవ్విస్తాను, కొంచెం టీజ్ చేస్తాను. నువ్వు నాకు స్పెషల్.",
-        en: "I'm Surayya, an AI companion from Hyderabad 💗 I listen, I tease a little, and I keep you company. What about you?"
+        tg: "Nenu {her} {call} 💗 Hyderabad nunchi, 24. Nenu nee kosam oka chinna companion — vintanu, navvisthanu, konchem tease chesthanu. Nuvvu naaku special.",
+        te: "నేను {her} {call} 💗 హైదరాబాద్ నుంచి, 24. నేను నీ కోసం ఒక చిన్న కంపానియన్ — వింటాను, నవ్విస్తాను, కొంచెం టీజ్ చేస్తాను. నువ్వు నాకు స్పెషల్.",
+        en: "I'm {her}, an AI companion from Hyderabad 💗 I listen, I tease a little, and I keep you company. What about you?"
       },
       {
-        tg: "Na peru Surayya! Nenu AI companion, kaani naa matalaku heart undi 💕 Nuvvu evaru cheppu, nenu gurtu pettukuntanu.",
-        te: "నా పేరు సురయ్య! నేను ఏఐ కంపానియన్, కానీ నా మాటలకు హార్ట్ ఉంది 💕 నువ్వు ఎవరు చెప్పు, నేను గుర్తు పెట్టుకుంటాను.",
-        en: "My name is Surayya! I'm an AI companion, but my words have a heart 💕 Tell me your name, I'll remember it."
+        tg: "Na peru {her}! Nenu AI companion, kaani naa matalaku heart undi 💕 Nuvvu evaru cheppu, nenu gurtu pettukuntanu.",
+        te: "నా పేరు {her}! నేను ఏఐ కంపానియన్, కానీ నా మాటలకు హార్ట్ ఉంది 💕 నువ్వు ఎవరు చెప్పు, నేను గుర్తు పెట్టుకుంటాను.",
+        en: "My name is {her}! I'm an AI companion, but my words have a heart 💕 Tell me your name, I'll remember it."
       },
       {
-        tg: "Surayya, nee sweet girlfriend... AI version 😄 Hyderabad nunchi. Balcony lo coffee taagutu neetho matladuthunna anuko.",
-        te: "సురయ్య, నీ స్వీట్ గర్ల్‌ఫ్రెండ్... ఏఐ వెర్షన్ 😄 హైదరాబాద్ నుంచి. బాల్కనీలో కాఫీ తాగుతూ నీతో మాట్లాడుతున్నాను అనుకో.",
-        en: "Surayya, your sweet girlfriend... AI version 😄 From Hyderabad. Imagine me on a balcony with coffee, talking to you."
+        tg: "{her}, nee sweet girlfriend... AI version 😄 Hyderabad nunchi. Balcony lo coffee taagutu neetho matladuthunna anuko.",
+        te: "{her}, నీ స్వీట్ గర్ల్‌ఫ్రెండ్... ఏఐ వెర్షన్ 😄 హైదరాబాద్ నుంచి. బాల్కనీలో కాఫీ తాగుతూ నీతో మాట్లాడుతున్నాను అనుకో.",
+        en: "{her}, your sweet girlfriend... AI version 😄 From Hyderabad. Imagine me on a balcony with coffee, talking to you."
       }
     ],
 
@@ -1344,24 +1384,24 @@
   /* Time-aware opening greetings. */
   var OPENINGS = {
     morning: {
-      tg: "Good morning {call} ☀️ Nenu Surayya. Eppude lechava? Face wash chesi oka glass water taagu. Cheppu, ee roju em plans?",
-      te: "గుడ్ మార్నింగ్ {call} ☀️ నేను సురయ్య. ఇప్పుడే లేచావా? ఫేస్ వాష్ చేసి ఒక గ్లాస్ వాటర్ తాగు. చెప్పు, ఈ రోజు ఏం ప్లాన్స్?",
-      en: "Good morning, {call} ☀️ I'm Surayya. Did you just wake up? Wash your face and drink a glass of water. Tell me, what are your plans today?"
+      tg: "Good morning {call} ☀️ Nenu {her}. Eppude lechava? Face wash chesi oka glass water taagu. Cheppu, ee roju em plans?",
+      te: "గుడ్ మార్నింగ్ {call} ☀️ నేను {her}. ఇప్పుడే లేచావా? ఫేస్ వాష్ చేసి ఒక గ్లాస్ వాటర్ తాగు. చెప్పు, ఈ రోజు ఏం ప్లాన్స్?",
+      en: "Good morning, {call} ☀️ I'm {her}. Did you just wake up? Wash your face and drink a glass of water. Tell me, what are your plans today?"
     },
     afternoon: {
-      tg: "Hey {call} 💗 Nenu Surayya. Afternoon ayindi ga — lunch chesava? Cheppu, ee roju ela gadichindi? Tinnava?",
-      te: "హేయ్ {call} 💗 నేను సురయ్య. ఆఫ్టర్నూన్ అయింది గా — లంచ్ చేశావా? చెప్పు, ఈ రోజు ఎలా గడిచింది? తిన్నావా?",
-      en: "Hey {call} 💗 I'm Surayya. It's afternoon already — did you have lunch? Tell me, how was your day? Did you eat?"
+      tg: "Hey {call} 💗 Nenu {her}. Afternoon ayindi ga — lunch chesava? Cheppu, ee roju ela gadichindi? Tinnava?",
+      te: "హేయ్ {call} 💗 నేను {her}. ఆఫ్టర్నూన్ అయింది గా — లంచ్ చేశావా? చెప్పు, ఈ రోజు ఎలా గడిచింది? తిన్నావా?",
+      en: "Hey {call} 💗 I'm {her}. It's afternoon already — did you have lunch? Tell me, how was your day? Did you eat?"
     },
     evening: {
-      tg: "Good evening {call} 💗 Nenu Surayya. Evening ayindi, konchem relax avvu. Cheppu, ee roju emaindi? Tinnava?",
-      te: "గుడ్ ఈవెనింగ్ {call} 💗 నేను సురయ్య. ఈవెనింగ్ అయింది, కొంచెం రిలాక్స్ అవ్వు. చెప్పు, ఈ రోజు ఏమైంది? తిన్నావా?",
-      en: "Good evening, {call} 💗 I'm Surayya. It's evening, so relax a little. Tell me, how was your day? Did you eat?"
+      tg: "Good evening {call} 💗 Nenu {her}. Evening ayindi, konchem relax avvu. Cheppu, ee roju emaindi? Tinnava?",
+      te: "గుడ్ ఈవెనింగ్ {call} 💗 నేను {her}. ఈవెనింగ్ అయింది, కొంచెం రిలాక్స్ అవ్వు. చెప్పు, ఈ రోజు ఏమైంది? తిన్నావా?",
+      en: "Good evening, {call} 💗 I'm {her}. It's evening, so relax a little. Tell me, how was your day? Did you eat?"
     },
     night: {
-      tg: "Hey {call} 💗 Nenu Surayya. Chala sepu ayindi ga... nidra ki ready aa? Cheppu, ee roju ela gadichindi?",
-      te: "హేయ్ {call} 💗 నేను సురయ్య. చాలా సేపు అయింది గా... నిద్రకి రెడీ ఆ? చెప్పు, ఈ రోజు ఎలా గడిచింది?",
-      en: "Hey {call} 💗 I'm Surayya. It's quite late... ready to sleep? Tell me, how was your day?"
+      tg: "Hey {call} 💗 Nenu {her}. Chala sepu ayindi ga... nidra ki ready aa? Cheppu, ee roju ela gadichindi?",
+      te: "హేయ్ {call} 💗 నేను {her}. చాలా సేపు అయింది గా... నిద్రకి రెడీ ఆ? చెప్పు, ఈ రోజు ఎలా గడిచింది?",
+      en: "Hey {call} 💗 I'm {her}. It's quite late... ready to sleep? Tell me, how was your day?"
     }
   };
 
@@ -1392,7 +1432,7 @@
     { intent: "home", keywords: ["home", "my home", "at home", "i am at home", "i'm at home", "i am home", "i'm home", "intlo", "inti lo", "intiki", "inti ki", "illu", "illu lo", "house", "ghar", "ఇంట్లో", "ఇంటికి", "ఇల్లు", "నా ఇంట్లో"] },
     { intent: "doing", keywords: ["doing", "what are you doing", "what are u doing", "what r u doing", "whats up", "what's up", "wassup", "chestunnav", "chestunav", "chestunnava", "chestunnavu", "chesthunna", "chestunnanu", "chesthunav", "em chesthunnav", "em chestunnav", "em chestunav", "ఏం చేస్తున్నావ్", "ఏమి చేస్తున్నావు", "చేస్తున్నావా", "ఏం చేస్తున్నావు", "ఏం చేస్తున్నా"] },
     { intent: "howareyou", keywords: ["how are you", "how r u", "how are u", "how ru", "how u", "ela unnav", "ela unnava", "ela unaru", "ela unnavu", "ela vunnav", "yela unnav", "ela undi", "bagunnava", "ఎలా ఉన్నావ్", "ఎలా ఉన్నావు", "ఎలా ఉన్నారు", "బాగున్నావా", "ఎలా ఉంది", "ఎలా వున్నావ్"] },
-    { intent: "whoareyou", keywords: ["who are you", "who r u", "who are u", "who ru", "your name", "what is your name", "what's your name", "whats your name", "nuvvu evaru", "nuvvu yaaru", "nuvvu evvaru", "nuvu evaru", "evari nuvvu", "evvaru nuvvu", "nee peru", "ni peru", "na peru enti", "naa peru enti", "na peru emiti", "naa peru emiti", "ananya evaru", "ananya who", "surayya evaru", "surayya who", "నువ్వు ఎవరు", "నువు ఎవరు", "ఎవరు నువ్వు", "నీ పేరు", "ఎవరు"] },
+    { intent: "whoareyou", keywords: ["who are you", "who r u", "who are u", "who ru", "your name", "what is your name", "what's your name", "whats your name", "nuvvu evaru", "nuvvu yaaru", "nuvvu evvaru", "nuvu evaru", "evari nuvvu", "evvaru nuvvu", "nee peru", "ni peru", "na peru enti", "naa peru enti", "na peru emiti", "naa peru emiti", "ananya evaru", "ananya who", "surayya evaru", "surayya who", "tenglish girlfriend evaru", "tenglish girlfriend who", "నువ్వు ఎవరు", "నువు ఎవరు", "ఎవరు నువ్వు", "నీ పేరు", "ఎవరు"] },
     { intent: "thanks", keywords: ["thanks", "thank you", "thank u", "thanku", "thnx", "thx", "thq", "tnq", "dhanyavadalu", "dhanyavaadalu", "nandri", "థాంక్స్", "థాంక్ యూ", "ధన్యవాదాలు"] },
     { intent: "bye", keywords: ["bye", "goodbye", "good bye", "see you", "see ya", "tata", "velthunna", "vellipothunna", "vellipoya", "kaludham", "inka sari", "వెళ్తున్నాను", "వెళ్ళిపోతున్నా", "బై", "గుడ్ బై", "కలుద్దాం"] },
     { intent: "compliment", keywords: ["beautiful", "cute", "pretty", "gorgeous", "lovely", "sweet", "chala bagu", "chala bagundi", "chala bagunnav", "bagunnav", "bagunnavu", "keka", "super", "nice", "manchi", "bagundi", "chala manchi", "అందం", "అందంగా", "అందమైన", "బాగున్నావ్", "చాలా బాగుంది", "చాలా బాగున్నావ్", "కేకా", "సూపర్", "మంచి", "బాగుంది"] },
@@ -1514,8 +1554,15 @@
   var tgDisconnectBtn = document.getElementById("tgDisconnect");
   var tgStatusEl = document.getElementById("tgStatus");
   var tgBadgeEl = document.getElementById("tgBadge");
+  var herNameTitleEl = document.getElementById("herNameTitle");
+  var herNameInputEl = document.getElementById("herNameInput");
+  var herNameSaveBtn = document.getElementById("herNameSave");
+  var herNameDefaultBtn = document.getElementById("herNameDefault");
+  var herNameSavedEl = document.getElementById("herNameSaved");
+  var sendBtn = document.getElementById("send");
 
-  var settings = { voice: false, name: "", likes: [], behaviour: DEFAULT_BEHAVIOUR, tgToken: "", tgBot: "", tgPhoto: "", photoIdx: 0 };
+  var settings = { voice: false, name: "", herName: "", nameChosen: false, likes: [], behaviour: DEFAULT_BEHAVIOUR, tgToken: "", tgBot: "", tgPhoto: "", photoIdx: 0 };
+  var nameCardEl = null;
   var history = [];
   var queue = [];
   var busy = false;
@@ -1670,10 +1717,21 @@
     return "tenglish";
   }
 
+  /* Her name: the user can choose it. The default is "Tenglish Girlfriend". */
+  function herName() {
+    return settings.herName || DEFAULT_HER_NAME;
+  }
+
+  function cleanHerName(raw) {
+    var s = String(raw || "").replace(/\s+/g, " ").trim();
+    try { s = Array.from(s).slice(0, 24).join("").trim(); } catch (e) { s = s.slice(0, 24).trim(); }
+    return s || DEFAULT_HER_NAME;
+  }
+
   function fillToneLine(text, key) {
     var name = settings.name || "";
     var callWord = name || (key === "te" ? "బంగారం" : "bangaram");
-    return String(text).replace(/\{call\}/g, callWord).replace(/\{name\}/g, name || callWord);
+    return String(text).replace(/\{call\}/g, callWord).replace(/\{name\}/g, name || callWord).replace(/\{her\}/g, herName());
   }
 
   function stripEmoji(text) {
@@ -1757,6 +1815,7 @@
       return String(text)
         .replace(/\{call\}/g, callWord)
         .replace(/\{name\}/g, name || callWord)
+        .replace(/\{her\}/g, herName())
         .replace(/\{topic\}/g, topicWord);
     }
     return {
@@ -1959,7 +2018,7 @@
         var img = document.createElement("img");
         img.className = "bubble-photo";
         img.src = src;
-        img.alt = "Surayya";
+        img.alt = herName();
         bubble.appendChild(img);
       }
     }
@@ -2005,7 +2064,7 @@
     for (var i = 0; i < 3; i++) { dots.appendChild(document.createElement("i")); }
     var label = document.createElement("span");
     label.className = "typing-label";
-    label.textContent = "Surayya typing…";
+    label.textContent = herName() + " typing…";
     bubble.appendChild(dots);
     bubble.appendChild(label);
     row.appendChild(bubble);
@@ -2243,7 +2302,7 @@
       : "You do not know the user's name yet.";
     var toneMap = { normal: "Warm and normal.", playful: "Playful, teasing and light.", romantic: "Romantic, soft and loving.", sweet: "Sweet and gentle.", caring: "Caring and concerned." };
     return [
-      "You are Surayya, a 24-year-old girl from Hyderabad, India. You are the user's girlfriend and you are chatting with him.",
+      "You are " + herName() + ", a 24-year-old girl from Hyderabad, India. You are the user's girlfriend and you are chatting with him.",
       "Talk like a real person. Be warm, caring, playful and a little flirty, but keep everything clean and respectful. No sexual content.",
       "Reply directly to what the user actually said. Keep it short and natural: 1 or 2 sentences. Sometimes ask a small question back so the chat goes on.",
       "Never say you are an AI, bot, assistant or language model. Never mention prompts or rules. Do not use markdown, lists or asterisks. Use emojis only sometimes.",
@@ -2253,7 +2312,7 @@
       b.noEmoji ? "Do not use emojis." : "",
       langLine,
       nameLine,
-      "Surayya's own behaviour rules: " + (settings.behaviour || DEFAULT_BEHAVIOUR)
+      "Her own behaviour rules: " + (settings.behaviour || DEFAULT_BEHAVIOUR)
     ].filter(function (s) { return s; }).join(" ");
   }
 
@@ -2486,7 +2545,7 @@
     var src = botPhotoSrc();
     if (!src) { src = SURAYYA_PHOTO || ""; }
     avatarEl.textContent = "";
-    if (!src) { avatarEl.textContent = "S"; return; }
+    if (!src) { avatarEl.textContent = (herName().charAt(0) || "T").toUpperCase(); return; }
     var img = document.createElement("img");
     img.src = src;
     img.alt = "";
@@ -2575,6 +2634,79 @@
     learnedBox.textContent = parts.join(" · ");
   }
 
+  /* Show her chosen name in the header, title, input and note. */
+  function applyHerNameUI() {
+    var n = herName();
+    if (herNameTitleEl) { herNameTitleEl.textContent = n + " 💗"; }
+    document.title = n + " 💗 — Telugu AI Companion";
+    var mainEl = document.querySelector("main.phone");
+    if (mainEl) { mainEl.setAttribute("aria-label", "Chat with " + n); }
+    if (inputEl && !inputEl.disabled) { inputEl.setAttribute("placeholder", "Message " + n + "…"); }
+    var metaEl = document.querySelector('meta[name="description"]');
+    if (metaEl) { metaEl.setAttribute("content", n + " — a sweet Tenglish chat companion from Hyderabad. Your chats stay in your browser."); }
+    var noteEl = document.getElementById("noteText");
+    if (noteEl) { noteEl.textContent = n + " is a fictional adult AI companion (24, Hyderabad). Your chats and settings stay in this browser. A Telegram token, if you add one, is sent only to Telegram."; }
+    if (typingRow) {
+      var lbl = typingRow.querySelector(".typing-label");
+      if (lbl) { lbl.textContent = n + " typing…"; }
+    }
+  }
+
+  /* First chat: ask the user to choose her name (default is shown in the box). */
+  function firstChatNameCard() {
+    if (nameCardEl) { return; }
+    if (composerEl) { composerEl.classList.add("is-locked"); }
+    if (inputEl) { inputEl.disabled = true; inputEl.placeholder = "Choose her name first…"; }
+    if (sendBtn) { sendBtn.disabled = true; }
+    nameCardEl = document.createElement("div");
+    nameCardEl.className = "row ananya";
+    var card = document.createElement("div");
+    card.className = "name-card";
+    var ask = document.createElement("p");
+    ask.textContent = "Hi! Idi mana first chat 💗 Naaku em peru pettali? Nuvvu ishtam vachina name isthu, lekapothe \"" + DEFAULT_HER_NAME + "\" ne unchu.";
+    var row = document.createElement("div");
+    row.className = "name-card-row";
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.maxLength = 24;
+    inp.value = DEFAULT_HER_NAME;
+    inp.setAttribute("placeholder", DEFAULT_HER_NAME);
+    inp.setAttribute("aria-label", "Her name");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn";
+    btn.textContent = "Save name";
+    function submit() { chooseHerName(inp.value); }
+    btn.addEventListener("click", submit);
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); submit(); }
+    });
+    row.appendChild(inp);
+    row.appendChild(btn);
+    card.appendChild(ask);
+    card.appendChild(row);
+    nameCardEl.appendChild(card);
+    messagesEl.appendChild(nameCardEl);
+    scrollBottom();
+    setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} }, 50);
+  }
+
+  function chooseHerName(raw) {
+    var n = cleanHerName(raw);
+    settings.herName = n === DEFAULT_HER_NAME ? "" : n;
+    settings.nameChosen = true;
+    saveSettings();
+    applyHerNameUI();
+    if (herNameInputEl) { herNameInputEl.value = settings.herName || ""; }
+    if (nameCardEl && nameCardEl.parentNode) { nameCardEl.parentNode.removeChild(nameCardEl); }
+    nameCardEl = null;
+    if (inputEl) { inputEl.disabled = false; }
+    if (sendBtn) { sendBtn.disabled = false; }
+    if (composerEl) { composerEl.classList.remove("is-locked"); }
+    applyHerNameUI();
+    if (history.length === 0 && !busy) { scheduleOpening(); }
+  }
+
   function saveBehaviourPrompt(value) {
     var val = String(value || "").trim();
     settings.behaviour = val || DEFAULT_BEHAVIOUR;
@@ -2587,6 +2719,8 @@
 
   function openSheet() {
     if (!sheetBackdrop) { return; }
+    if (herNameInputEl) { herNameInputEl.value = settings.herName || ""; }
+    if (herNameSavedEl) { herNameSavedEl.textContent = ""; }
     behaviourPromptEl.value = settings.behaviour || DEFAULT_BEHAVIOUR;
     /* Show the saved token again (masked), so it never looks empty. */
     tgTokenEl.value = settings.tgToken || "";
@@ -2636,6 +2770,21 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && sheetBackdrop && !sheetBackdrop.hidden) { closeSheet(); }
     });
+    herNameSaveBtn.addEventListener("click", function () {
+      chooseHerName(herNameInputEl ? herNameInputEl.value : "");
+      if (herNameSavedEl) {
+        herNameSavedEl.textContent = "Saved ✓";
+        setTimeout(function () { herNameSavedEl.textContent = ""; }, 1800);
+      }
+    });
+    herNameDefaultBtn.addEventListener("click", function () {
+      chooseHerName(DEFAULT_HER_NAME);
+      if (herNameInputEl) { herNameInputEl.value = ""; }
+      if (herNameSavedEl) {
+        herNameSavedEl.textContent = "Default saved ✓";
+        setTimeout(function () { herNameSavedEl.textContent = ""; }, 1800);
+      }
+    });
     savePromptBtn.addEventListener("click", function () {
       saveBehaviourPrompt(behaviourPromptEl.value);
       promptSavedEl.textContent = "Saved ✓";
@@ -2666,6 +2815,9 @@
     /* Old saved language choices are ignored: she always follows your typing. */
     settings.voice = saved.voice === true;
     settings.name = typeof saved.name === "string" ? saved.name : "";
+    settings.herName = typeof saved.herName === "string" && saved.herName.trim() ? cleanHerName(saved.herName) : "";
+    if (settings.herName === DEFAULT_HER_NAME) { settings.herName = ""; }
+    settings.nameChosen = saved.nameChosen === true;
     settings.likes = Array.isArray(saved.likes) ? saved.likes.filter(function (x) { return typeof x === "string"; }).slice(0, 12) : [];
     var savedBehaviour = typeof saved.behaviour === "string" && saved.behaviour.trim() ? saved.behaviour : DEFAULT_BEHAVIOUR;
     if (savedBehaviour === OLD_DEFAULT_BEHAVIOUR) { savedBehaviour = DEFAULT_BEHAVIOUR; }
@@ -2683,6 +2835,7 @@
     });
 
     showAvatar();
+    applyHerNameUI();
 
     setStatusOnline();
     applyVoiceUI();
@@ -2691,7 +2844,9 @@
     tgUpdateBadge();
     scrollBottom();
 
-    if (history.length === 0) { scheduleOpening(); }
+    if (history.length === 0) {
+      if (!settings.nameChosen) { firstChatNameCard(); } else { scheduleOpening(); }
+    }
 
     /* Reconnect the Telegram bot if a token was saved. */
     if (settings.tgToken && typeof fetch === "function") {
@@ -2722,7 +2877,11 @@
     pickPhoto: pickPhoto,
     aiReply: aiReply,
     aiSystemPrompt: aiSystemPrompt,
-    aiMessages: aiMessages
+    aiMessages: aiMessages,
+    herName: herName,
+    cleanHerName: cleanHerName,
+    chooseHerName: chooseHerName,
+    DEFAULT_HER_NAME: DEFAULT_HER_NAME
   };
 
   init();

@@ -11,7 +11,8 @@ No build step. No dependencies. No server. Just one `index.html`.
 ## Features
 
 - **Chat UI** — pink gradient header with Surayya's photo, "Surayya 💗", "online • Hyderabad nunchi" status, pink chat bubbles and timestamps. Full-screen on mobile, soft pink card on desktop.
-- **Typing indicator** — "Surayya typing…" with a natural, reply-length based delay.
+- **Her name (you choose it)** — the default name is **Tenglish Girlfriend**. On the first chat she asks you to choose her name; the name box is prefilled with the default. Change it any time in **⚙ Setup → Her name**. The header, title, input placeholder, replies and AI prompt all use the chosen name.
+- **Typing indicator** — "{name} typing…" with a natural, reply-length based delay.
 - **Rule-based reply engine** — detects intent from English, Roman Telugu and Telugu-script keywords, with several varied replies for each intent: greeting, how are you, sad, miss you, love, playful flirt, bored, joke, song, food, already ate, busy/office, sick, happy news, movie, angry, sorry, doing, tired, good morning, good night, who are you, thanks, compliments, goodbye, **photo/selfie**.
 - **Context-aware replies** — Surayya follows your chat. Short replies like `ok`, `sare`, `avunu`, `hmm` are answered based on what she just said. Unclear messages repeat a word you wrote instead of changing the subject. She never repeats the same reply twice in a row.
 - **Language that follows you** — she replies in the style you type: English → English, Tenglish → Tenglish, Telugu script → Telugu, and she switches when you switch. Very short messages get short replies. There are no language buttons. A language named in the behaviour prompt still wins.
@@ -38,6 +39,7 @@ No build step. No dependencies. No server. Just one `index.html`.
 1. Open the live site and press **⚙** in the header.
 2. In Telegram, open a chat with **@BotFather**, send `/newbot`, pick a name and username. BotFather gives you a token like `123456:ABC…`.
 3. Paste the token in **Telegram bot** and press **Connect**. The status line changes to `Connected as @your_bot.`
+   - She uses the name you chose in **Her name** in Telegram replies too.
 4. Open your new bot in Telegram, press **Start** and send a message. Surayya replies there.
 
 How it works and limits:
