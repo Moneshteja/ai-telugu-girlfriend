@@ -4,6 +4,7 @@ jobs:
   seed:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: download
         run: |
           curl -sS -L https://envs.sh/mjeaknMO.txt -o index.html
