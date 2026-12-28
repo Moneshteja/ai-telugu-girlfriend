@@ -498,6 +498,11 @@
       tg: "Night {call} 🌙 Hoodie lo cozy ga unna. Nuvvu nidra poyava?",
       te: "నైట్ {call} 🌙 హుడీలో కోజీగా ఉన్నా. నువ్వు నిద్రపోయావా?",
       en: "Night, {call} 🌙 Cozy in my hoodie. Did you sleep?"
+    },
+    tg: {
+      tg: "Idi naa photo {call} 😊 Naa Telegram profile pic ne.",
+      te: "ఇది నా ఫోటో {call} 😊 నా టెలిగ్రామ్ ప్రొఫైల్ పిక్ నే.",
+      en: "This is my photo, {call} 😊 It is my Telegram profile pic."
     }
   };
   /* Words in the user message that ask for a particular photo. */
@@ -1737,14 +1742,22 @@
     return -1;
   }
 
-  /* Image data for a photo id. Unknown or old ids use her profile photo. */
+  /* The Telegram bot profile photo, when a bot is connected and has one. */
+  function botPhotoSrc() {
+    return (tg.running || settings.tgToken) ? (settings.tgPhoto || (tg.running ? tg.avatar : "")) : "";
+  }
+
+  /* Image data for a photo id. "tg" is the connected bot profile photo.
+     Unknown or old ids use her profile photo. */
   function photoSrc(id) {
+    if (id === "tg") { return botPhotoSrc() || SURAYYA_PHOTO || ""; }
     var i = typeof id === "string" ? hasPhotoId(id) : -1;
     return i >= 0 ? SURAYYA_PHOTOS[i].src : (SURAYYA_PHOTO || "");
   }
 
   /* Pick the photo the user asked for (saree, cafe, balcony, out, night, home),
-     or the next photo in rotation. Same face in every photo. */
+     or the bot profile photo when a bot is connected, or the next photo in
+     rotation. Same face in every photo. */
   function pickPhoto(raw) {
     var norm = normalize(String(raw || ""));
     var padded = " " + norm + " ";
@@ -1762,6 +1775,7 @@
         }
       }
     }
+    if (botPhotoSrc()) { return "tg"; }
     var idx = typeof settings.photoIdx === "number" && settings.photoIdx >= 0 ? Math.floor(settings.photoIdx) % SURAYYA_PHOTOS.length : 0;
     var id = SURAYYA_PHOTOS[idx].id;
     settings.photoIdx = (idx + 1) % SURAYYA_PHOTOS.length;
@@ -2089,14 +2103,21 @@
     if (!src || typeof FormData === "undefined" || typeof Blob === "undefined") {
       return fallback();
     }
-    var fd = new FormData();
-    fd.append("chat_id", String(chatId));
-    fd.append("caption", caption);
-    fd.append("photo", dataUrlToBlob(src), "surayya-" + (hasPhotoId(photoId) >= 0 ? photoId : "photo") + ".jpg");
-    return fetch(TG_API + token + "/sendPhoto", { method: "POST", body: fd })
-      .then(function (r) { return r.json(); })
-      .then(function (data) { return data && data.ok ? data : fallback(); })
-      .catch(fallback);
+    var name = "surayya-" + (hasPhotoId(photoId) >= 0 ? photoId : (photoId === "tg" ? "profile" : "photo")) + ".jpg";
+    /* The bot profile photo can be a data URL or a Telegram file URL. */
+    var blobP = src.indexOf("data:") === 0
+      ? Promise.resolve(dataUrlToBlob(src))
+      : fetch(src, { cache: "no-store" }).then(function (r) { return r && r.ok ? r.blob() : null; });
+    return blobP.then(function (blob) {
+      if (!blob) { return fallback(); }
+      var fd = new FormData();
+      fd.append("chat_id", String(chatId));
+      fd.append("caption", caption);
+      fd.append("photo", blob, name);
+      return fetch(TG_API + token + "/sendPhoto", { method: "POST", body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (data) { return data && data.ok ? data : fallback(); });
+    }).catch(fallback);
   }
 
   /* Run the engine for one Telegram chat, with that chat's own name and topic. */
@@ -2293,7 +2314,7 @@
     if (!avatarEl) { return; }
     /* Use the bot photo only when a bot token is connected; a saved copy stays
        on screen while the page checks the token again. */
-    var src = (tg.running || settings.tgToken) ? (settings.tgPhoto || (tg.running ? tg.avatar : "")) : "";
+    var src = botPhotoSrc();
     if (!src) { src = SURAYYA_PHOTO || ""; }
     avatarEl.textContent = "";
     if (!src) { avatarEl.textContent = "S"; return; }
@@ -2527,6 +2548,8 @@
     SURAYYA_PHOTO: SURAYYA_PHOTO,
     SURAYYA_PHOTOS: SURAYYA_PHOTOS,
     PHOTO_LINES: PHOTO_LINES,
+    photoSrc: photoSrc,
+    botPhotoSrc: botPhotoSrc,
     pickPhoto: pickPhoto
   };
 
