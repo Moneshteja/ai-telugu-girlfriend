@@ -1288,9 +1288,9 @@
       en: "Honestly {call}, talk like that makes me a little uncomfortable 🙈 Let me say it another way — don't rush, talk to me slowly and sweet. That's what I like."
     },
     photo: {
-      tg: "Naa profile pic lo full body kanipinchadu {call} 😅 kani inka oka photo cheptha, chudu. Ela undi?",
-      te: "నా ప్రొఫైల్ పిక్‌లో ఫుల్ బాడీ కనిపించదు {call} 😅 కానీ ఇంకా ఒక ఫోటో చెప్తా, చూడు. ఎలా ఉంది?",
-      en: "My profile pic doesn't show full body, {call} 😅 but I'll send another photo, look. How is it?"
+      tg: "Naa profile pic lo full body kanipinchadu {call} 😅 idi naa photo, chudu. Ela undi?",
+      te: "నా ప్రొఫైల్ పిక్‌లో ఫుల్ బాడీ కనిపించదు {call} 😅 ఇది నా ఫోటో, చూడు. ఎలా ఉంది?",
+      en: "My profile pic doesn't show full body, {call} 😅 but here is my photo, look. How is it?"
     },
     flirt: {
       tg: "Aww {call} 💗 Nuvvu ila matladithe naaku shy ga anipistundi. Kaani naaku nachindi. Inka em cheptham?",
@@ -1764,6 +1764,12 @@
      or the bot profile photo when a bot is connected, or the next photo in
      rotation. Same face in every photo. */
   function pickPhoto(raw) {
+    /* When a bot is connected, Surayya only has the bot profile photo.
+       Default photos are ignored entirely in that case. */
+    if (botPhotoSrc()) {
+      context.lastPhotoId = "tg";
+      return "tg";
+    }
     var norm = normalize(String(raw || ""));
     var padded = " " + norm + " ";
     var i, j, w, k;
@@ -1780,7 +1786,6 @@
         }
       }
     }
-    if (botPhotoSrc() && context.lastPhotoId !== "tg") { return "tg"; }
     var idx = typeof settings.photoIdx === "number" && settings.photoIdx >= 0 ? Math.floor(settings.photoIdx) % SURAYYA_PHOTOS.length : 0;
     var id = SURAYYA_PHOTOS[idx].id;
     settings.photoIdx = (idx + 1) % SURAYYA_PHOTOS.length;
@@ -1815,7 +1820,7 @@
       /* After a photo, a request to show more (full body, another angle) sends
          the next photo instead of an echo of a random word. */
       if (intent === "fallback" && context.lastIntent === "photo") {
-        var photoFollowWords = ["full", "body", "kanipinche", "kanipinchu", "kanipinchadu", "pettu", "chudu", "chudandi", "chupin", "chupinchu", "show", "another", "different", "veru", "vere", "mati", "matte"];
+        var photoFollowWords = ["full", "body", "kanipinche", "kanipinchu", "kanipinchadu", "pettu", "chudu", "chudandi", "chupin", "chupinchu", "show", "another", "different", "veru", "vere", "mati", "matte", "koncham", "konchem", "inka", "more", "vere", "mati"];
         for (var pfi = 0; pfi < photoFollowWords.length; pfi++) {
           if (norm.indexOf(photoFollowWords[pfi]) !== -1) { intent = "photo"; break; }
         }
@@ -2145,7 +2150,8 @@
       lastIntent: prof.context && typeof prof.context.lastIntent === "string" ? prof.context.lastIntent : "",
       lastTopic: prof.context && typeof prof.context.lastTopic === "string" ? prof.context.lastTopic : "",
       lastLang: prof.context && typeof prof.context.lastLang === "string" ? prof.context.lastLang : "",
-      lastShort: false
+      lastShort: false,
+      lastPhotoId: prof.context && typeof prof.context.lastPhotoId === "string" ? prof.context.lastPhotoId : ""
     };
     var plan;
     try {
@@ -2153,7 +2159,7 @@
     } finally {
       prof.name = settings.name;
       prof.photoIdx = settings.photoIdx;
-      prof.context = { lastIntent: context.lastIntent, lastTopic: context.lastTopic, lastLang: context.lastLang };
+      prof.context = { lastIntent: context.lastIntent, lastTopic: context.lastTopic, lastLang: context.lastLang, lastPhotoId: context.lastPhotoId };
     }
     settings.name = savedName;
     settings.photoIdx = savedPhotoIdx;
