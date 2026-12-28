@@ -399,7 +399,6 @@
     <div class="who">
       <h1 id="herNameTitle">Tenglish Girlfriend 💗</h1>
       <p id="status"><span class="dot" aria-hidden="true"></span>online • Hyderabad nunchi</p>
-      <button id="tgBadge" class="tg-badge" type="button" title="Telegram bot settings" hidden></button>
     </div>
     <div class="actions">
       <button id="settingsBtn" class="icon-btn" type="button" aria-label="Setup: behaviour prompt and Telegram bot" title="Setup">⚙</button>
@@ -415,7 +414,7 @@
     <button id="send" type="submit" aria-label="Send message" title="Send">➤</button>
   </form>
 
-  <p class="note" id="noteText">Tenglish Girlfriend is a fictional adult AI companion (24, Hyderabad). Your chats and settings stay in this browser. A Telegram token, if you add one, is sent only to Telegram.</p>
+  <p class="note" id="noteText">Tenglish Girlfriend is a fictional adult AI companion (24, Hyderabad). Your chats and settings stay in this browser. Telegram replies run on the Cloudflare bot server, so they work even when this page is closed.</p>
 
   <div id="sheetBackdrop" class="sheet-backdrop" hidden>
     <section class="sheet" role="dialog" aria-modal="true" aria-label="Setup">
@@ -458,20 +457,15 @@
 
       <div class="sheet-sec">
         <h3>Telegram bot</h3>
+        <p>The Telegram bot now runs on its own server (Cloudflare). It answers in the Telegram app even when this page is closed and your phone or computer is off.</p>
         <ol>
-          <li>Open Telegram and start a chat with <b>@BotFather</b>.</li>
-          <li>Send <code>/newbot</code> and follow the steps. You get a bot token like <code>123456:ABC…</code>.</li>
-          <li>Paste the token below and press <b>Connect</b>.</li>
-          <li>Open your new bot in Telegram, press Start, and send a message. She replies there.</li>
+          <li>Open your bot in Telegram and send a message. She replies there.</li>
+          <li>Her Telegram memory (your name, likes and chat history) is kept on the server and stays encrypted at rest.</li>
+          <li>The bot token is stored only on the server as an encrypted secret. This page does not keep it.</li>
         </ol>
-        <input id="tgToken" type="password" maxlength="120" placeholder="Bot token from BotFather" autocomplete="off" spellcheck="false" aria-label="Telegram bot token">
-        <div class="row-btns">
-          <button id="tgConnect" class="btn" type="button">Connect</button>
-          <button id="tgDisconnect" class="btn alt" type="button">Disconnect</button>
-        </div>
-        <p id="tgStatus" class="tg-status" aria-live="polite">Not connected.</p>
-        <p class="mini-note">Keep this page open in a tab. The bot answers while this page is open. Your token is kept only in this browser. Anyone who uses this browser can read it, so do not share this browser.</p>
-        <p class="mini-note">WhatsApp cannot be set up from this page. WhatsApp needs a Meta Business account and a server that stays online. Telegram works from this page, so Telegram is the best option.</p>
+        <p class="mini-note">Her name and behaviour prompt saved here are also sent to the bot server, so both chats use the same name and tone.</p>
+        <p class="mini-note">The bot also has built-in Tenglish replies. When the free AI limit is reached, she tells you the wait time and answers with those simple replies until then.</p>
+        <p class="mini-note">WhatsApp cannot be set up from this page. WhatsApp needs a Meta Business account and a server that stays online. Telegram works on its own server now, so Telegram is the best option.</p>
       </div>
     </section>
   </div>
@@ -1549,11 +1543,16 @@
   var promptSavedEl = document.getElementById("promptSaved");
   var learnedBox = document.getElementById("learnedBox");
   var forgetNameBtn = document.getElementById("forgetName");
-  var tgTokenEl = document.getElementById("tgToken");
-  var tgConnectBtn = document.getElementById("tgConnect");
-  var tgDisconnectBtn = document.getElementById("tgDisconnect");
-  var tgStatusEl = document.getElementById("tgStatus");
-  var tgBadgeEl = document.getElementById("tgBadge");
+  /* The Telegram bot now runs on its own server, so these old browser-control
+     elements are gone. The variables stay null for the dormant helpers. */
+  var tgTokenEl = null;
+  var tgConnectBtn = null;
+  var tgDisconnectBtn = null;
+  var tgStatusEl = null;
+  var tgBadgeEl = null;
+  /* Telegram bot server (Cloudflare Worker). Set after deploy. */
+  var WORKER_URL = "";
+  var lastLimitNoticeAt = 0;
   var herNameTitleEl = document.getElementById("herNameTitle");
   var herNameInputEl = document.getElementById("herNameInput");
   var herNameSaveBtn = document.getElementById("herNameSave");
@@ -2129,13 +2128,14 @@
     var userText = queue.shift();
     var plan = planReply(userText);
     setTyping(true);
-    function deliver(finalPlan) {
+    function deliver(finalPlan, notice) {
       if (epoch !== chatEpoch) { busy = false; processQueue(); return; }
       replyTimer = setTimeout(function () {
         replyTimer = null;
         if (epoch !== chatEpoch) { busy = false; processQueue(); return; }
         setTyping(false);
         addMessage("ananya", finalPlan.text, Date.now(), finalPlan.photo);
+        if (notice) { addMessage("ananya", notice); }
         speak(finalPlan);
         busy = false;
         processQueue();
@@ -2147,14 +2147,37 @@
       return;
     }
     var turns = history.slice(-17, -1);
-    aiReply(turns, userText).then(function (txt) {
+    aiReply(turns, userText).then(function (res) {
       if (epoch !== chatEpoch) { return; }
-      if (txt) {
-        deliver({ text: txt, speak: { tg: txt, te: txt, en: txt }, intent: "ai", photo: false });
+      if (res && res.ok && res.text) {
+        deliver({ text: res.text, speak: { tg: res.text, te: res.text, en: res.text }, intent: "ai", photo: false });
       } else {
-        deliver(plan);
+        deliver(plan, res && res.limit ? aiLimitText() : "");
       }
     });
+  }
+
+  /* Clear message when the free AI daily limit is reached (told once every 10 minutes). */
+  function aiLimitText() {
+    var now = Date.now();
+    if (now - lastLimitNoticeAt < 10 * 60 * 1000) { return ""; }
+    lastLimitNoticeAt = now;
+    var d = new Date();
+    d.setUTCHours(24, 0, 0, 0);
+    var hours = Math.max(1, Math.round((d.getTime() - now) / 3600000));
+    return "⚠️ Free AI limit reached. AI replies will start again after 00:00 UTC (in about " + hours + " hour" + (hours === 1 ? "" : "s") + "). Until then I will answer with my simple replies.";
+  }
+
+  /* Send her name and behaviour prompt to the Telegram bot server, so both chats match. */
+  function syncBotConfig(patch) {
+    if (!WORKER_URL || !patch || typeof fetch !== "function") { return; }
+    try {
+      fetch(WORKER_URL.replace(/\/+$/, "") + "/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch)
+      }).catch(function () {});
+    } catch (e) {}
   }
 
   function sendMessage(raw) {
@@ -2329,7 +2352,7 @@
   }
 
   function aiReply(turns, userText) {
-    if (typeof fetch !== "function") { return Promise.resolve(null); }
+    if (typeof fetch !== "function") { return Promise.resolve({ ok: false, limit: false }); }
     var messages = aiMessages(turns, userText);
     function attempt(left) {
       var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -2343,23 +2366,26 @@
         if (timer) { clearTimeout(timer); }
         if (r.status === 402 || r.status === 429 || r.status === 503) {
           var ra = parseInt(r.headers && r.headers.get ? r.headers.get("retry-after") : "", 10);
+          /* 402 or a long retry-after means the free daily limit is used up. */
+          if (r.status === 402 || (!isNaN(ra) && ra > 120)) { return { limit: true }; }
           return { retry: isNaN(ra) ? 8 : ra };
         }
-        if (!r.ok) { return null; }
+        if (!r.ok) { return { fail: true }; }
         return r.json();
       }).then(function (data) {
-        if (!data) { return null; }
+        if (!data || data.fail) { return { ok: false, limit: false }; }
+        if (data.limit) { return { ok: false, limit: true }; }
         if (data.retry !== undefined) {
-          if (left <= 0 || data.retry > 30) { return null; }
+          if (left <= 0 || data.retry > 30) { return { ok: false, limit: false }; }
           var wait = Math.min(15, Math.max(2, data.retry) + 1);
           return sleep(wait * 1000).then(function () { return attempt(left - 1); });
         }
         var txt = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
         txt = String(txt || "").replace(/^[\s"']+|[\s"']+$/g, "").replace(/\s+/g, " ").trim();
-        if (!txt || txt.length < 2) { return null; }
+        if (!txt || txt.length < 2) { return { ok: false, limit: false }; }
         if (txt.length > 600) { txt = txt.slice(0, 600); }
-        return txt;
-      }).catch(function () { if (timer) { clearTimeout(timer); } return null; });
+        return { ok: true, text: txt };
+      }).catch(function () { if (timer) { clearTimeout(timer); } return { ok: false, limit: false }; });
     }
     return attempt(1);
   }
@@ -2397,7 +2423,8 @@
     showTyping();
     typingTimer = setInterval(showTyping, 4000);
     return aiP
-      .then(function (txt) {
+      .then(function (res) {
+        var txt = res && res.ok ? res.text : "";
         if (txt) { plan = { text: txt, speak: { tg: txt, te: txt, en: txt }, intent: "ai", photo: false }; }
         prof.history.push({ role: "ananya", text: plan.text });
         if (prof.history.length > 30) { prof.history = prof.history.slice(-30); }
@@ -2653,7 +2680,7 @@
     var metaEl = document.querySelector('meta[name="description"]');
     if (metaEl) { metaEl.setAttribute("content", n + " — a sweet Tenglish chat companion from Hyderabad. Your chats stay in your browser."); }
     var noteEl = document.getElementById("noteText");
-    if (noteEl) { noteEl.textContent = n + " is a fictional adult AI companion (24, Hyderabad). Your chats and settings stay in this browser. A Telegram token, if you add one, is sent only to Telegram."; }
+    if (noteEl) { noteEl.textContent = n + " is a fictional adult AI companion (24, Hyderabad). Your chats and settings stay in this browser. Telegram replies run on the Cloudflare bot server, so they work even when this page is closed."; }
     if (typingRow) {
       var lbl = typingRow.querySelector(".typing-label");
       if (lbl) { lbl.textContent = n + " typing…"; }
@@ -2704,6 +2731,7 @@
     settings.herName = n === DEFAULT_HER_NAME ? "" : n;
     settings.nameChosen = true;
     saveSettings();
+    syncBotConfig({ herName: n });
     applyHerNameUI();
     if (herNameInputEl) { herNameInputEl.value = settings.herName || ""; }
     if (nameCardEl && nameCardEl.parentNode) { nameCardEl.parentNode.removeChild(nameCardEl); }
@@ -2721,6 +2749,7 @@
     var b = parseBehaviour(settings.behaviour);
     if (b.callName) { settings.name = b.callName; }
     saveSettings();
+    syncBotConfig({ behaviour: settings.behaviour });
     if (behaviourPromptEl) { behaviourPromptEl.value = settings.behaviour; }
     refreshLearned();
   }
@@ -2730,8 +2759,6 @@
     if (herNameInputEl) { herNameInputEl.value = settings.herName || ""; }
     if (herNameSavedEl) { herNameSavedEl.textContent = ""; }
     behaviourPromptEl.value = settings.behaviour || DEFAULT_BEHAVIOUR;
-    /* Show the saved token again (masked), so it never looks empty. */
-    tgTokenEl.value = settings.tgToken || "";
     promptSavedEl.textContent = "";
     refreshLearned();
     tgBtnState();
@@ -2808,14 +2835,8 @@
       saveSettings();
       refreshLearned();
     });
-    tgConnectBtn.addEventListener("click", function () {
-      tgStart(tgTokenEl.value);
-    });
-    tgDisconnectBtn.addEventListener("click", function () {
-      tgStop(true);
-      tgTokenEl.value = "";
-    });
-    if (tgBadgeEl) { tgBadgeEl.addEventListener("click", openSheet); }
+    if (tgConnectBtn) { tgConnectBtn.addEventListener("click", function () { tgStart(tgTokenEl ? tgTokenEl.value : ""); }); }
+    if (tgDisconnectBtn) { tgDisconnectBtn.addEventListener("click", function () { tgStop(true); if (tgTokenEl) { tgTokenEl.value = ""; } }); }
   }
 
   function init() {
@@ -2830,9 +2851,12 @@
     var savedBehaviour = typeof saved.behaviour === "string" && saved.behaviour.trim() ? saved.behaviour : DEFAULT_BEHAVIOUR;
     if (savedBehaviour === OLD_DEFAULT_BEHAVIOUR) { savedBehaviour = DEFAULT_BEHAVIOUR; }
     settings.behaviour = savedBehaviour;
-    settings.tgToken = typeof saved.tgToken === "string" ? saved.tgToken : "";
-    settings.tgBot = typeof saved.tgBot === "string" ? saved.tgBot : "";
-    settings.tgPhoto = typeof saved.tgPhoto === "string" ? saved.tgPhoto : "";
+    /* The Telegram bot now runs on its own server. Any old token or bot photo
+       kept in this browser is ignored and dropped from the saved settings. */
+    settings.tgToken = "";
+    settings.tgBot = "";
+    settings.tgPhoto = "";
+    if (typeof saved.tgToken === "string" && saved.tgToken) { saveSettings(); }
     settings.photoIdx = typeof saved.photoIdx === "number" && saved.photoIdx >= 0 ? Math.floor(saved.photoIdx) % SURAYYA_PHOTOS.length : 0;
 
     history = loadHistory().filter(function (m) {
@@ -2854,11 +2878,6 @@
 
     if (history.length === 0) {
       if (!settings.nameChosen) { firstChatNameCard(); } else { scheduleOpening(); }
-    }
-
-    /* Reconnect the Telegram bot if a token was saved. */
-    if (settings.tgToken && typeof fetch === "function") {
-      tgStart(settings.tgToken);
     }
   }
 

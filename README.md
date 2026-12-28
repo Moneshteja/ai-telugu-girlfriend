@@ -1,8 +1,8 @@
 # Surayya 💗 — Telugu AI Girlfriend Chat + Telegram Bot
 
-A single-file, ready-to-host chat companion who talks like a sweet Telugu girlfriend from Hyderabad. She speaks **Tenglish** (Roman Telugu + English), switches to **Telugu script** or an **English mix**, learns what you ask her to call you, follows a behaviour prompt you can edit any time, sends her own photo, and can reply to you on **Telegram** through your own bot token.
+A single-file, ready-to-host chat companion who talks like a sweet Telugu girlfriend from Hyderabad. She speaks **Tenglish** (Roman Telugu + English), switches to **Telugu script** or an **English mix**, learns what you ask her to call you, follows a behaviour prompt you can edit any time, sends her own photo, and replies on **Telegram** through her own bot server.
 
-No build step. No dependencies. No server. Just one `index.html`.
+The web chat is one `index.html` with no build step. The Telegram bot runs on a small Cloudflare Worker (`cloudflare/`), so it answers in the Telegram app even when no browser is open.
 
 > Live site: `https://moneshteja.github.io/ai-telugu-girlfriend/`
 
@@ -26,37 +26,65 @@ No build step. No dependencies. No server. Just one `index.html`.
   - `No emoji`
   - **Default** button restores the default prompt.
 - **Her photos (one fixed face)** — six realistic photos of Surayya with the **same face** in every one. Only her clothes and the background change: `home` (yellow kurti, her room — also her profile photo and avatar), `saree` (red silk saree, balcony with diyas), `cafe` (denim jacket, coffee shop), `balcony` (pink tee, evening skyline), `out` (green kurti, Charminar), `night` (hoodie, bed at night). Ask for a photo (`nee photo pettu`, `selfie`, `photo`, `picture`, `ఫోటో`) and she sends the next photo in rotation, or the one you name: `saree photo pettu`, `cafe photo`, `balcony photo`, `charminar photo`, `night photo`, `home photo`. The caption fits the photo. Works in the web chat and on Telegram (`sendPhoto` with the file). Her face stays the same in every photo; all six images are embedded in `index.html` (440×592 JPEG data URLs), so no image service is needed.
-- **Telegram bot (set up in the web app)** — open **⚙ Setup → Telegram bot**, paste a bot token from @BotFather, press **Connect**. Then chat with your bot in Telegram; Surayya answers there with the same brain, your learned name, likes and behaviour prompt. See below.
-- **localStorage memory** — chat history (with a **Clear** button), language mode, voice setting, learned name and likes, behaviour prompt, Telegram token and Telegram chat memory. All stay in this browser.
+- **Telegram bot (runs on its own server)** — the bot lives in a Cloudflare Worker. Telegram sends each message straight to it and she answers in 1–3 seconds, with no browser open and no phone or computer running. See below.
+- **AI replies with clear limits** — the free Pollinations Classic AI is used first. If it is busy, the bot retries briefly. If the free daily limit is reached, she tells you clearly: “Free AI limit reached. AI replies will start again after 00:00 UTC (about N hours from now).” Then she answers with her built-in Tenglish replies until the limit resets. The bot also falls back to Cloudflare Workers AI (same Cloudflare account, free 10,000 Neurons/day, resets 00:00 UTC) without any interruption in the chat.
+- **localStorage memory** — chat history (with a **Clear** button), language mode, voice setting, learned name and likes and behaviour prompt stay in this browser. Telegram chat memory (name, likes, history) is kept on the bot server, encrypted with AES-256-GCM.
 - **Voice replies (optional)** — speechSynthesis, toggled with the 🔊 button in the header.
 - **Time-aware opening greeting** — good morning, afternoon, evening or night, depending on the device clock.
-- **Privacy** — Surayya is a fictional adult AI companion (24, Hyderabad). Chats and settings stay in your browser. Nothing goes to a server except the Telegram Bot API calls you turn on with your own token.
+- **Privacy** — She is a fictional adult AI companion (24, Hyderabad). Web chats and settings stay in your browser. The bot token is kept only as an encrypted Worker secret on the server, never in the page. Telegram chat memory in the server's KV store is encrypted at rest. Nothing else goes to any server.
 
 ---
 
-## Connect the Telegram bot
+## Telegram bot (server)
 
-1. Open the live site and press **⚙** in the header.
-2. In Telegram, open a chat with **@BotFather**, send `/newbot`, pick a name and username. BotFather gives you a token like `123456:ABC…`.
-3. Paste the token in **Telegram bot** and press **Connect**. The status line changes to `Connected as @your_bot.`
-   - She uses the name you chose in **Her name** in Telegram replies too.
-4. Open your new bot in Telegram, press **Start** and send a message. Surayya replies there.
+The bot runs on a **Cloudflare Worker** in the free plan. It works even when your phone and computer are off. You chat with your bot in the Telegram app and it replies there.
 
-How it works and limits:
+### Files
 
-- The bot runs **inside the web page**. The page sends the bot token to `api.telegram.org`, collects new messages and sends replies. **Keep the page open in a tab** (phone or computer) while you chat on Telegram. When the page is closed, the bot is offline and stores your messages until the page opens again. Reopening the page reconnects automatically and answers the waiting messages.
-- **On a phone**: if you open the Telegram app, the browser tab goes to the background and phones pause it, so she cannot read or answer your Telegram messages. Use a computer, or keep the page visible in split screen, or open the bot in Telegram Web inside a desktop browser tab.
-- If you close the tab in the middle of a reply, the message is not lost. Telegram sends it again when the page opens.
-- **Free AI limit**: the free AI service allows a limited number of replies per day per network. When the limit is reached, she answers with her built-in replies instead of AI replies. She still replies; the words are just simpler.
-- Press **Disconnect** to forget the token in this browser.
-- If you open the site in two tabs, only one can read the bot. The second tab shows a message; close it and reconnect.
-- Each Telegram chat has its own memory (name, last topic). The name she learns in Telegram is kept for that chat; the web chat name stays separate.
-- The token is saved only in this browser's localStorage. Anyone who uses this browser can read it. Do not connect on a shared device.
-- **Test the token first**: @BotFather is the only official source. A wrong token shows `Telegram did not accept the token`.
+- `cloudflare/worker.js` — the whole bot: Telegram webhook, AI calls, built-in replies, encrypted KV memory.
+- `cloudflare/wrangler.toml` — Cloudflare settings (Worker name, KV binding `TG_KV`, Workers AI binding `AI`).
+
+### Secrets (set once, never in the page)
+
+| Secret | What it is |
+|---|---|
+| `TELEGRAM_BOT_TOKEN` | Token from **@BotFather** (`123456:ABC…`). Stored as an encrypted Cloudflare Worker secret. |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare API token used to deploy the Worker (Workers Scripts + Workers KV Storage edit permissions). Only used on your machine to deploy; not stored in the Worker. |
+| `TG_WEBHOOK_SECRET` | Random string. Telegram sends it in the `X-Telegram-Bot-Api-Secret-Token` header; the Worker rejects any request without it. |
+| `STATE_KEY` | Random string. Key for AES-256-GCM encryption of the KV memory (chat history, learned name, likes). |
+
+`TG_WEBHOOK_SECRET` and `STATE_KEY` are generated during deploy and saved as Worker secrets. You only provide `TELEGRAM_BOT_TOKEN` and `CLOUDFLARE_API_TOKEN`.
+
+### Deploy
+
+```bash
+cd cloudflare
+npx wrangler deploy
+```
+
+The Worker URL looks like `https://tenglish-girlfriend-bot.<your-subdomain>.workers.dev`. Put that URL in `WORKER_URL` inside `index.html` so her name and behaviour prompt from the web setup also go to the bot server.
+
+After deploy, point Telegram at the Worker:
+
+```bash
+curl -X POST "https://api.telegram.org/bot<TOKEN>/setWebhook" \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"<WORKER_URL>/telegram","secret_token":"<TG_WEBHOOK_SECRET>","allowed_updates":["message","edited_message"]}'
+```
+
+### How it works and limits
+
+- Telegram sends each message to `POST /telegram`. The Worker checks the secret header, answers `200` at once, and sends the reply in the background.
+- **AI order**: (1) Pollinations Classic (`openai-fast`, free, no key, 100 replies/day per network, resets 00:00 UTC). (2) Cloudflare Workers AI (`@cf/google/gemma-4-26b-a4b-it`, free 10,000 Neurons/day, resets 00:00 UTC). The same system prompt and same last 16 messages go to both, so her tone and memory do not change if it switches.
+- **When the limit is reached**: she sends a clear warning with the reset time, for example `⚠️ Free AI limit reached. AI replies will start again after 00:00 UTC (about 11 hours from now). Until then I will answer with my simple replies.` After that she answers with her built-in Tenglish replies until the AI works again. If the AI is only busy (not out of limit), the warning says to try again in a minute.
+- **Photos**: photo requests send the bot's Telegram profile photo. Requests for a new dress, full body or another angle get an honest reply that she cannot generate new photos, and no photo.
+- **Memory**: each Telegram chat keeps its own name, likes and last 30 messages in Cloudflare KV, encrypted with AES-256-GCM. The token is never written to KV.
+- **Her name and behaviour prompt**: **⚙ Setup** on the web page sends them to the server (`POST /config`), so both chats use the same name and tone. The default name is **Tenglish Girlfriend**.
+- **Commands**: `/start` (and any other command) counts as a hello.
 
 ### Why not WhatsApp?
 
-WhatsApp chat bots need the **WhatsApp Business Cloud API** from Meta: a Meta Business account, a business phone number, and a **webhook server** that stays online with a public HTTPS URL. A static page on GitHub Pages cannot run that server, so WhatsApp cannot be set up from this page. Telegram needs only a token and works from the page, so Telegram is the best option here.
+WhatsApp chat bots need the **WhatsApp Business Cloud API** from Meta: a Meta Business account, a business phone number, and a **webhook server** that stays online with a public HTTPS URL. A static page on GitHub Pages cannot run that server, so WhatsApp cannot be set up from this page. Telegram needs only a token and works from the Worker, so Telegram is the best option here.
 
 ---
 
@@ -118,11 +146,11 @@ Open `index.html` in any editor. Everything is in one file.
   - `NAME_REPLIES` and `OPENINGS` hold the name reply and the time-aware greetings.
 - **Behaviour prompt** — `DEFAULT_BEHAVIOUR` is the starting prompt. `parseBehaviour` reads tone, length, language, no-emoji and call name. `TONE_LINES` holds the extra lines added for each tone.
 - **Her photos** — `SURAYYA_PHOTOS` is a list of `{ id, src }`; each `src` is a base64 JPEG data URL (440×592). `SURAYYA_PHOTO` points to the first one (`home`), used as avatar and Telegram profile photo. To use your own photos, replace a `src` with your own JPEG (base64) — keep the same face for all of them. `PHOTO_LINES` holds the captions per photo and `PHOTO_KEYWORDS` holds the words that select a photo. `settings.photoIdx` (localStorage key `ananya.settings.v1`) keeps the rotation position; each Telegram chat has its own position in `surayya.tg.profiles.v1`.
-- **Telegram bridge** — functions `tgStart`, `tgLoop`, `tgHandleMessage`, `tgSendPhoto`, `planForProfile` in the `<script>` tag. The bot uses `getUpdates` long polling, `sendMessage`, `sendChatAction` and `sendPhoto` from `api.telegram.org`.
+- **Telegram bot server** — `cloudflare/worker.js`. Keywords and built-in replies are in `INTENTS` and `RULES`; the AI system prompt is in `systemPrompt()`; the AI providers and fallback order are in `aiChain()`, `aiPollinations()` and `aiWorkersAi()`; the clear limit message is in `limitNotice()`. The old browser polling helpers in `index.html` are dormant and not started.
 - **Look** — edit the colors in the `<style>` block at the top (header gradient, bubble colors, `.phone` width on desktop).
 
 ### Notes
 
 - **Voice** depends on the voices installed on the device. Android Chrome and most desktop browsers include a `te-IN` or `en-IN` voice; others fall back to the closest available voice, and some may stay silent. The setting is remembered in the browser.
-- **Data** lives in `localStorage` under `ananya.chat.v1`, `ananya.settings.v1`, `surayya.tg.profiles.v1` and `surayya.tg.offset.v1`. Clearing site data resets everything. The learned name is kept after **Clear**; use **Setup → Forget my name** to remove it.
-- **Content** is kept sweet, playful and clean. The reply engine is local and rule-based, so it does not call any AI model. The only network calls are to Telegram, and only after you connect a bot token.
+- **Data** lives in `localStorage` under `ananya.chat.v1` and `ananya.settings.v1`. Clearing site data resets the web chat. The learned name is kept after **Clear**; use **Setup → Forget my name** to remove it. Telegram data lives encrypted in the Worker's KV store.
+- **Content** is kept sweet, playful and clean. The web chat calls the free Pollinations AI (no account, no key) and falls back to the built-in replies. The Telegram bot calls Pollinations and Cloudflare Workers AI from the server.
