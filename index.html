@@ -1149,24 +1149,24 @@
 
     fallback: [
       {
-        tg: "Hmm {call}, nenu sariga artham chesukolekapoyanu 🥺 Kaani nuvvu cheppinadi vintanu. Nuvvu ee roju ela unnav? Tinnava?",
-        te: "హ్మ్ {call}, నాకు సరిగా అర్థం కాలేదు 🥺 కానీ నువ్వు చెప్పింది వింటాను. నువ్వు ఈ రోజు ఎలా ఉన్నావ్? తిన్నావా?",
-        en: "Hmm {call}, I didn't quite catch that 🥺 But I'm listening. How was your day? Did you eat?"
+        tg: "Sorry {call} 🥺 Ee message naaku sariga artham kaledu. Vere la cheppi chudu, nenu answer isthanu.",
+        te: "సారీ {call} 🥺 ఈ మెసేజ్ నాకు సరిగా అర్థం కాలేదు. వేరేలా చెప్పి చూడు, నేను ఆన్సర్ ఇస్తాను.",
+        en: "Sorry {call} 🥺 I did not understand this message properly. Say it another way and I will answer."
       },
       {
-        tg: "Aww, cheppu cheppu... nenu vintunnanu 💗 Nee roju ela gadichindi? Edo oka chinna vishayam cheppu.",
-        te: "ఆ, చెప్పు చెప్పు... నేను వింటున్నాను 💗 నీ రోజు ఎలా గడిచింది? ఏదో ఒక చిన్న విషయం చెప్పు.",
-        en: "Aww, tell me, tell me... I'm listening 💗 How was your day? Tell me one small thing about it."
+        tg: "Hmm {call}, idi naaku clear ga artham kaledu 😅 Nenu wrong answer ivvakudadu. Konchem verela cheppu.",
+        te: "హ్మ్ {call}, ఇది నాకు క్లియర్‌గా అర్థం కాలేదు 😅 నేను రాంగ్ ఆన్సర్ ఇవ్వకూడదు. కొంచెం వేరేలా చెప్పు.",
+        en: "Hmm {call}, I did not understand this clearly 😅 I should not give a wrong answer. Please say it in another way."
       },
       {
-        tg: "Nuvvu em cheppina naaku vintaki chala ishtam. Sare, naaku cheppu — ippudu nuvvu happy aa, sad aa, leda bore aa?",
-        te: "నువ్వు ఏం చెప్పినా నాకు వినడానికి చాలా ఇష్టం. సరే, నాకు చెప్పు — ఇప్పుడు నువ్వు హ్యాపీ ఆ, సాడ్ ఆ, లేదా బోర్ ఆ?",
-        en: "Whatever you say, I love listening to it. So tell me — right now, are you happy, sad, or bored?"
+        tg: "Naku ee message ki saraina answer telvadam ledu {call} 🥺 Vere matalo cheppu, appudu try chesthanu.",
+        te: "నాకు ఈ మెసేజ్‌కి సరైన ఆన్సర్ తెలవటం లేదు {call} 🥺 వేరే మాటల్లో చెప్పు, అప్పుడు ట్రై చేస్తాను.",
+        en: "I do not know the right answer to this message, {call} 🥺 Say it in other words, then I will try."
       },
       {
-        tg: "Nenu unna ga {call} 💕 Konchem clear ga cheppu, nenu help chesthanu. Leda naaku nee roju gurinchi cheppu — morning nunchi em chesav?",
-        te: "నేను ఉన్నా గా {call} 💕 కొంచెం క్లియర్‌గా చెప్పు, నేను హెల్ప్ చేస్తాను. లేదా నాకు నీ రోజు గురించి చెప్పు — మార్నింగ్ నుంచి ఏం చేశావ్?",
-        en: "I'm here, {call} 💕 Say it a little more clearly and I'll help. Or tell me about your day — what have you done since morning?"
+        tg: "Idi naaku konchem confusing ga undi {call} 😅 Correct answer cheppalemu. Konchem simple ga cheppu.",
+        te: "ఇది నాకు కొంచెం కన్ఫ్యూజింగ్‌గా ఉంది {call} 😅 కరెక్ట్ ఆన్సర్ చెప్పలేను. కొంచెం సింపుల్‌గా చెప్పు.",
+        en: "This is a bit confusing for me, {call} 😅 I cannot give the correct answer. Say it a little simply."
       }
     ]
   };
@@ -1863,7 +1863,8 @@
         context.lastPhotoId = photoId;
       }
     } else if (intent === "fallback") {
-      rep = topic ? pickFrom(FALLBACK_TOPIC, "fallback:topic") : pickReply("fallback");
+      /* No topic echo: if she does not understand, she says so honestly. */
+      rep = pickReply("fallback");
     } else {
       rep = pickReply(intent);
     }
