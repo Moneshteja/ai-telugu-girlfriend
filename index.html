@@ -854,6 +854,24 @@
         en: "I feel like a cup of tea right now... but you first: did you eat, {call}? 🥺"
       }
     ],
+    home: [
+      {
+        tg: "Oh, intlone unnav aa {call}? 🏠 Sare, relax avvu. Nenu kuda ikkade unna. Ippudu em chesthunnav?",
+        te: "ఓహ్, ఇంట్లోనే ఉన్నావా {call}? 🏠 సరే, రిలాక్స్ అవ్వు. నేను కూడా ఇక్కడే ఉన్నా. ఇప్పుడు ఏం చేస్తున్నావ్?",
+        en: "Oh, you are at home, {call}? 🏠 Okay, relax. I'm right here too. What are you doing now?"
+      },
+      {
+        tg: "Intlo undatam best {call} 😌 Konchem rest teesuko. Nuvvu intlo em chesthunnav — TV aa, phone aa, leda nidra aa?",
+        te: "ఇంట్లో ఉండటం బెస్ట్ {call} 😌 కొంచెం రెస్ట్ తీసుకో. నువ్వు ఇంట్లో ఏం చేస్తున్నావ్ — టీవీ ఆ, ఫోన్ ఆ, లేదా నిద్ర ఆ?",
+        en: "Being at home is the best, {call} 😌 Take some rest. What are you doing at home — TV, phone, or sleep?"
+      },
+      {
+        tg: "Aww, intlo una va {call}? 💗 Naku kuda nee pakkana undali anipistundi. Intlo em baga undi?",
+        te: "ఆ, ఇంట్లో ఉన్నావా {call}? 💗 నాకు కూడా నీ పక్కన ఉండాలి అనిపిస్తుంది. ఇంట్లో ఏం బాగుంది?",
+        en: "Aww, you're at home, {call}? 💗 I wish I were beside you too. What's good at home?"
+      }
+    ],
+
     doing: [
       {
         tg: "Nenu ee paata vintu, nee messages kosam wait chesthunna {call} 💗 Nuvvu em chesthunnav? Office aa, ill aa?",
@@ -1277,6 +1295,11 @@
       te: "సరే {call} 😊 ఇంక దాని గురించి మాట్లాడకు. చెప్పు, ఏం చేస్తున్నావ్?",
       en: "Okay {call} 😊 Let's not talk about it anymore. Tell me, what are you doing?"
     },
+    home: {
+      tg: "Sare {call}, intlo unte konchem relax avvu 💗 Nuvvu ippudu em chesthunnav?",
+      te: "సరే {call}, ఇంట్లో ఉంటే కొంచెం రిలాక్స్ అవ్వు 💗 నువ్వు ఇప్పుడు ఏం చేస్తున్నావ్?",
+      en: "Okay {call}, relax a little at home 💗 What are you doing now?"
+    },
     doing: {
       tg: "Nenu ikkade unna {call} 💗 Nuvvu cheppu, tinnava? Leda em chesthunnav?",
       te: "నేను ఇక్కడే ఉన్నా {call} 💗 నువ్వు చెప్పు, తిన్నావా? లేదా ఏం చేస్తున్నావ్?",
@@ -1366,6 +1389,7 @@
     { intent: "movie", keywords: ["movie", "movies", "cinema", "film", "films", "series", "web series", "netflix", "ott", "episode", "serial", "సినిమా", "మూవీ", "సీరియస్", "వెబ్ సిరీస్"] },
     { intent: "angry", keywords: ["angry", "anger", "kopam", "kopa", "irritated", "irritating", "annoyed", "annoying", "frustrated", "frustration", "chirakku", "కోపం", "చిరాకు", "ఫ్రస్ట్రేషన్"] },
     { intent: "sorry", keywords: ["sorry", "kshaminchu", "kshamapadu", "maafi", "forgive", "క్షమించు", "సారీ", "మాఫీ"] },
+    { intent: "home", keywords: ["home", "my home", "at home", "i am at home", "i'm at home", "i am home", "i'm home", "intlo", "inti lo", "intiki", "inti ki", "illu", "illu lo", "house", "ghar", "ఇంట్లో", "ఇంటికి", "ఇల్లు", "నా ఇంట్లో"] },
     { intent: "doing", keywords: ["doing", "what are you doing", "what are u doing", "what r u doing", "whats up", "what's up", "wassup", "chestunnav", "chestunav", "chestunnava", "chestunnavu", "chesthunna", "chestunnanu", "chesthunav", "em chesthunnav", "em chestunnav", "em chestunav", "ఏం చేస్తున్నావ్", "ఏమి చేస్తున్నావు", "చేస్తున్నావా", "ఏం చేస్తున్నావు", "ఏం చేస్తున్నా"] },
     { intent: "howareyou", keywords: ["how are you", "how r u", "how are u", "how ru", "how u", "ela unnav", "ela unnava", "ela unaru", "ela unnavu", "ela vunnav", "yela unnav", "ela undi", "bagunnava", "ఎలా ఉన్నావ్", "ఎలా ఉన్నావు", "ఎలా ఉన్నారు", "బాగున్నావా", "ఎలా ఉంది", "ఎలా వున్నావ్"] },
     { intent: "whoareyou", keywords: ["who are you", "who r u", "who are u", "who ru", "your name", "what is your name", "what's your name", "whats your name", "nuvvu evaru", "nuvvu yaaru", "nuvvu evvaru", "nuvu evaru", "evari nuvvu", "evvaru nuvvu", "nee peru", "ni peru", "na peru enti", "naa peru enti", "na peru emiti", "naa peru emiti", "ananya evaru", "ananya who", "surayya evaru", "surayya who", "నువ్వు ఎవరు", "నువు ఎవరు", "ఎవరు నువ్వు", "నీ పేరు", "ఎవరు"] },
