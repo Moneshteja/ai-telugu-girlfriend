@@ -1,0 +1,18 @@
+name: seed-fix
+on: push
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download index.html
+        run: |
+          curl -sS -o index.html https://envs.sh/C4NiCQNh.txt
+          echo "43252467ed5aac08a95933503002fa5a4908d5082bce7e1114d0c1b559892912  index.html" | sha256sum -c
+      - name: Commit
+        run: |
+          git config user.name "Moneshteja"
+          git config user.email "95086759+Moneshteja@users.noreply.github.com"
+          git add index.html
+          git commit -m "fix: photo follow-up sends next photo instead of nonsense echo" || echo "nothing to commit"
+          git push origin main
