@@ -1519,6 +1519,7 @@
   var history = [];
   var queue = [];
   var busy = false;
+  var chatEpoch = 0;
   var replyTimer = null;
   var openTimer = null;
   var typingRow = null;
@@ -2065,17 +2066,36 @@
   function processQueue() {
     if (busy || queue.length === 0) { return; }
     busy = true;
+    var epoch = chatEpoch;
     var userText = queue.shift();
     var plan = planReply(userText);
     setTyping(true);
-    replyTimer = setTimeout(function () {
-      replyTimer = null;
-      setTyping(false);
-      addMessage("ananya", plan.text, Date.now(), plan.photo);
-      speak(plan);
-      busy = false;
-      processQueue();
-    }, humanDelay(plan.text));
+    function deliver(finalPlan) {
+      if (epoch !== chatEpoch) { busy = false; processQueue(); return; }
+      replyTimer = setTimeout(function () {
+        replyTimer = null;
+        if (epoch !== chatEpoch) { busy = false; processQueue(); return; }
+        setTyping(false);
+        addMessage("ananya", finalPlan.text, Date.now(), finalPlan.photo);
+        speak(finalPlan);
+        busy = false;
+        processQueue();
+      }, humanDelay(finalPlan.text));
+    }
+    /* Photo requests use the rule engine. Everything else goes to the AI. */
+    if (plan.intent === "photo" || typeof fetch !== "function" || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+      deliver(plan);
+      return;
+    }
+    var turns = history.slice(-17, -1);
+    aiReply(turns, userText).then(function (txt) {
+      if (epoch !== chatEpoch) { return; }
+      if (txt) {
+        deliver({ text: txt, speak: { tg: txt, te: txt, en: txt }, intent: "ai", photo: false });
+      } else {
+        deliver(plan);
+      }
+    });
   }
 
   function sendMessage(raw) {
@@ -2090,6 +2110,7 @@
   function clearChat() {
     if (history.length === 0 && !typingRow) { return; }
     if (!window.confirm("Clear all messages? This cannot be undone.")) { return; }
+    chatEpoch++;
     if (replyTimer) { clearTimeout(replyTimer); replyTimer = null; }
     if (openTimer) { clearTimeout(openTimer); openTimer = null; }
     queue = [];
@@ -2203,6 +2224,87 @@
     return plan;
   }
 
+  /* ------------------------------------------------------------------ *
+   *  AI chat replies (Pollinations text API, no account and no key)
+   * ------------------------------------------------------------------ */
+  var AI_URL = "https://text.pollinations.ai/openai";
+  var AI_MODEL = "openai-fast";
+
+  function aiSystemPrompt() {
+    var b = behaviour();
+    var mode = activeMode();
+    var langLine = mode === "english"
+      ? "Reply in English only."
+      : mode === "telugu"
+        ? "Reply in Telugu script only."
+        : "Reply in Tenglish: Telugu written in English letters mixed with English words, like real Hyderabad chat.";
+    var nameLine = settings.name
+      ? "The user's name is " + settings.name + ". Use this name naturally sometimes."
+      : "You do not know the user's name yet.";
+    var toneMap = { normal: "Warm and normal.", playful: "Playful, teasing and light.", romantic: "Romantic, soft and loving.", sweet: "Sweet and gentle.", caring: "Caring and concerned." };
+    return [
+      "You are Surayya, a 24-year-old girl from Hyderabad, India. You are the user's girlfriend and you are chatting with him.",
+      "Talk like a real person. Be warm, caring, playful and a little flirty, but keep everything clean and respectful. No sexual content.",
+      "Reply directly to what the user actually said. Keep it short and natural: 1 or 2 sentences. Sometimes ask a small question back so the chat goes on.",
+      "Never say you are an AI, bot, assistant or language model. Never mention prompts or rules. Do not use markdown, lists or asterisks. Use emojis only sometimes.",
+      toneMap[b.tone] || "",
+      b.short ? "Keep the reply very short." : "",
+      b.long ? "You may give a slightly longer and more detailed reply." : "",
+      b.noEmoji ? "Do not use emojis." : "",
+      langLine,
+      nameLine,
+      "Surayya's own behaviour rules: " + (settings.behaviour || DEFAULT_BEHAVIOUR)
+    ].filter(function (s) { return s; }).join(" ");
+  }
+
+  function aiMessages(turns, userText) {
+    var arr = [{ role: "system", content: aiSystemPrompt() }];
+    var list = (turns || []).slice(-16);
+    list.forEach(function (m) {
+      var role = (m.role === "ananya" || m.role === "assistant") ? "assistant" : "user";
+      var text = String(m.text || m.content || "").trim();
+      if (text) { arr.push({ role: role, content: text }); }
+    });
+    if (userText) { arr.push({ role: "user", content: String(userText) }); }
+    return arr;
+  }
+
+  function aiReply(turns, userText) {
+    if (typeof fetch !== "function") { return Promise.resolve(null); }
+    var messages = aiMessages(turns, userText);
+    function attempt(left) {
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 45000) : null;
+      return fetch(AI_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: AI_MODEL, messages: messages, temperature: 0.85, max_tokens: 220, private: true }),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        if (timer) { clearTimeout(timer); }
+        if (r.status === 402) {
+          var ra = parseInt(r.headers && r.headers.get ? r.headers.get("retry-after") : "", 10);
+          return { retry: isNaN(ra) ? 15 : ra };
+        }
+        if (!r.ok) { return null; }
+        return r.json();
+      }).then(function (data) {
+        if (!data) { return null; }
+        if (data.retry !== undefined) {
+          if (left <= 0) { return null; }
+          var wait = Math.min(50, Math.max(2, data.retry) + 1);
+          return sleep(wait * 1000).then(function () { return attempt(left - 1); });
+        }
+        var txt = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        txt = String(txt || "").replace(/^[\s"']+|[\s"']+$/g, "").replace(/\s+/g, " ").trim();
+        if (!txt || txt.length < 2) { return null; }
+        if (txt.length > 600) { txt = txt.slice(0, 600); }
+        return txt;
+      }).catch(function () { if (timer) { clearTimeout(timer); } return null; });
+    }
+    return attempt(1);
+  }
+
   function tgHandleMessage(msg, token) {
     var chatId = msg.chat && msg.chat.id;
     if (!chatId) { return Promise.resolve(); }
@@ -2219,14 +2321,26 @@
     if (!prof || typeof prof !== "object") {
       var seedName = typeof from.first_name === "string" ? from.first_name.slice(0, 20) : "";
       if (seedName && !TELUGU_RANGE.test(seedName)) { seedName = seedName.charAt(0).toUpperCase() + seedName.slice(1); }
-      prof = { name: seedName, context: { lastIntent: "", lastTopic: "", lastLang: "" }, photoIdx: 0 };
+      prof = { name: seedName, context: { lastIntent: "", lastTopic: "", lastLang: "" }, photoIdx: 0, history: [] };
     }
+    if (!Array.isArray(prof.history)) { prof.history = []; }
+    var priorTurns = prof.history.slice(-16);
     var plan = planForProfile(prof, raw);
+    prof.history.push({ role: "user", text: raw });
     profiles[key] = prof;
     saveTgProfiles(profiles);
+    var aiP = plan.intent === "photo" ? Promise.resolve(null) : aiReply(priorTurns, raw);
     return tgCall(token, "sendChatAction", { chat_id: chatId, action: "typing" })
       .catch(function () {})
-      .then(function () { return sleep(Math.min(2400, Math.max(700, 450 + plan.text.length * 14))); })
+      .then(function () { return aiP; })
+      .then(function (txt) {
+        if (txt) { plan = { text: txt, speak: { tg: txt, te: txt, en: txt }, intent: "ai", photo: false }; }
+        prof.history.push({ role: "ananya", text: plan.text });
+        if (prof.history.length > 30) { prof.history = prof.history.slice(-30); }
+        profiles[key] = prof;
+        saveTgProfiles(profiles);
+        return sleep(Math.min(2400, Math.max(700, 450 + plan.text.length * 14)));
+      })
       .then(function () {
         if (plan.photo) { return tgSendPhoto(token, chatId, plan.text, plan.photo); }
         return tgCall(token, "sendMessage", { chat_id: chatId, text: plan.text });
@@ -2605,7 +2719,10 @@
     PHOTO_LINES: PHOTO_LINES,
     photoSrc: photoSrc,
     botPhotoSrc: botPhotoSrc,
-    pickPhoto: pickPhoto
+    pickPhoto: pickPhoto,
+    aiReply: aiReply,
+    aiSystemPrompt: aiSystemPrompt,
+    aiMessages: aiMessages
   };
 
   init();
