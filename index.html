@@ -1680,7 +1680,8 @@
     if (settings.name && text.indexOf(settings.name) === -1) { text = settings.name + ", " + text; }
     plan.text = text;
     plan.intent = intent;
-    plan.photo = intent === "photo" ? (photoId || "") : false;
+    /* If she said she cannot generate, do not attach a photo. */
+    if (intent === "photo" && photoId === "") { plan.photo = false; } else { plan.photo = intent === "photo" ? (photoId || "") : false; }
     return plan;
   }
 
@@ -1780,9 +1781,9 @@
         }
       }
     }
-    /* First photo when a bot is connected is her Telegram profile pic. After
-       that, rotate through her other photos so each request differs. */
-    if (botPhotoSrc() && (!context.lastPhotoId || context.lastPhotoId === "")) { return "tg"; }
+    /* When a bot is connected, Surayya only has the bot profile photo.
+       She cannot generate new photos, so every photo request sends it. */
+    if (botPhotoSrc()) { return "tg"; }
     var idx = typeof settings.photoIdx === "number" && settings.photoIdx >= 0 ? Math.floor(settings.photoIdx) % SURAYYA_PHOTOS.length : 0;
     var id = SURAYYA_PHOTOS[idx].id;
     settings.photoIdx = (idx + 1) % SURAYYA_PHOTOS.length;
@@ -1846,9 +1847,21 @@
     var rep;
     var photoId = "";
     if (intent === "photo") {
-      photoId = pickPhoto(raw);
-      rep = PHOTO_LINES[photoId] || pickReply("photo");
-      context.lastPhotoId = photoId;
+      /* She cannot generate new photos. If the request asks for a different
+         view, outfit or angle, say so instead of sending the same photo. */
+      var genWords = ["full", "body", "dress", "kanipinche", "kanipinchu", "kanipinchadu", "vere", "veru", "another", "different", "new", "outfit", "posu"];
+      var wantsNew = false;
+      for (var gi = 0; gi < genWords.length; gi++) {
+        if (norm.indexOf(genWords[gi]) !== -1) { wantsNew = true; break; }
+      }
+      if (wantsNew && botPhotoSrc()) {
+        rep = { tg: "Naa Telegram profile photo matrame undi {call} 😊 Nenu new photos generate cheyaleru. Idi naa photo, chudu.", te: "నా Telegram ప్రొఫైల్ ఫోటో మాత్రమే ఉంది {call} 😊 నేను కొత్త ఫోటోలు జనరేట్ చేయలేను. ఇది నా ఫోటో, చూడు.", en: "I only have my Telegram profile photo, {call} 😊 I cannot generate new photos. This is my photo, look." };
+        photoId = "";
+      } else {
+        photoId = pickPhoto(raw);
+        rep = PHOTO_LINES[photoId] || pickReply("photo");
+        context.lastPhotoId = photoId;
+      }
     } else if (intent === "fallback") {
       rep = topic ? pickFrom(FALLBACK_TOPIC, "fallback:topic") : pickReply("fallback");
     } else {
