@@ -1431,7 +1431,7 @@
     { intent: "sorry", keywords: ["sorry", "kshaminchu", "kshamapadu", "maafi", "forgive", "క్షమించు", "సారీ", "మాఫీ"] },
     { intent: "home", keywords: ["home", "my home", "at home", "i am at home", "i'm at home", "i am home", "i'm home", "intlo", "inti lo", "intiki", "inti ki", "illu", "illu lo", "house", "ghar", "ఇంట్లో", "ఇంటికి", "ఇల్లు", "నా ఇంట్లో"] },
     { intent: "doing", keywords: ["doing", "what are you doing", "what are u doing", "what r u doing", "whats up", "what's up", "wassup", "chestunnav", "chestunav", "chestunnava", "chestunnavu", "chesthunna", "chestunnanu", "chesthunav", "em chesthunnav", "em chestunnav", "em chestunav", "ఏం చేస్తున్నావ్", "ఏమి చేస్తున్నావు", "చేస్తున్నావా", "ఏం చేస్తున్నావు", "ఏం చేస్తున్నా"] },
-    { intent: "howareyou", keywords: ["how are you", "how r u", "how are u", "how ru", "how u", "ela unnav", "ela unnava", "ela unaru", "ela unnavu", "ela vunnav", "yela unnav", "ela undi", "bagunnava", "ఎలా ఉన్నావ్", "ఎలా ఉన్నావు", "ఎలా ఉన్నారు", "బాగున్నావా", "ఎలా ఉంది", "ఎలా వున్నావ్"] },
+    { intent: "howareyou", keywords: ["how are you", "how r u", "how are u", "how ru", "how u", "ela unnav", "ela unnava", "ela unaru", "ela unnavu", "ela vunnav", "yela unnav", "ela undi", "bagunnava", "what about you", "what about u", "what about yours", "how about you", "how about u", "how about yours", "going fine", "going good", "going well", "doing fine", "doing good", "i am fine", "i'm fine", "im fine", "i am good", "i'm good", "im good", "ఎలా ఉన్నావ్", "ఎలా ఉన్నావు", "ఎలా ఉన్నారు", "బాగున్నావా", "ఎలా ఉంది", "ఎలా వున్నావ్"] },
     { intent: "whoareyou", keywords: ["who are you", "who r u", "who are u", "who ru", "your name", "what is your name", "what's your name", "whats your name", "nuvvu evaru", "nuvvu yaaru", "nuvvu evvaru", "nuvu evaru", "evari nuvvu", "evvaru nuvvu", "nee peru", "ni peru", "na peru enti", "naa peru enti", "na peru emiti", "naa peru emiti", "ananya evaru", "ananya who", "surayya evaru", "surayya who", "tenglish girlfriend evaru", "tenglish girlfriend who", "నువ్వు ఎవరు", "నువు ఎవరు", "ఎవరు నువ్వు", "నీ పేరు", "ఎవరు"] },
     { intent: "thanks", keywords: ["thanks", "thank you", "thank u", "thanku", "thnx", "thx", "thq", "tnq", "dhanyavadalu", "dhanyavaadalu", "nandri", "థాంక్స్", "థాంక్ యూ", "ధన్యవాదాలు"] },
     { intent: "bye", keywords: ["bye", "goodbye", "good bye", "see you", "see ya", "tata", "velthunna", "vellipothunna", "vellipoya", "kaludham", "inka sari", "వెళ్తున్నాను", "వెళ్ళిపోతున్నా", "బై", "గుడ్ బై", "కలుద్దాం"] },
@@ -2333,7 +2333,7 @@
     var messages = aiMessages(turns, userText);
     function attempt(left) {
       var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 45000) : null;
+      var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 25000) : null;
       return fetch(AI_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -2341,17 +2341,17 @@
         signal: ctrl ? ctrl.signal : undefined
       }).then(function (r) {
         if (timer) { clearTimeout(timer); }
-        if (r.status === 402) {
+        if (r.status === 402 || r.status === 429 || r.status === 503) {
           var ra = parseInt(r.headers && r.headers.get ? r.headers.get("retry-after") : "", 10);
-          return { retry: isNaN(ra) ? 15 : ra };
+          return { retry: isNaN(ra) ? 8 : ra };
         }
         if (!r.ok) { return null; }
         return r.json();
       }).then(function (data) {
         if (!data) { return null; }
         if (data.retry !== undefined) {
-          if (left <= 0) { return null; }
-          var wait = Math.min(50, Math.max(2, data.retry) + 1);
+          if (left <= 0 || data.retry > 30) { return null; }
+          var wait = Math.min(15, Math.max(2, data.retry) + 1);
           return sleep(wait * 1000).then(function () { return attempt(left - 1); });
         }
         var txt = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
@@ -2389,9 +2389,14 @@
     profiles[key] = prof;
     saveTgProfiles(profiles);
     var aiP = plan.intent === "photo" ? Promise.resolve(null) : aiReply(priorTurns, raw);
-    return tgCall(token, "sendChatAction", { chat_id: chatId, action: "typing" })
-      .catch(function () {})
-      .then(function () { return aiP; })
+    /* Telegram shows your "typing" status for 5 seconds. Repeat it while
+       the AI is still writing, so she never looks offline. */
+    var typingTimer = null;
+    function stopTyping() { if (typingTimer) { clearInterval(typingTimer); typingTimer = null; } }
+    function showTyping() { tgCall(token, "sendChatAction", { chat_id: chatId, action: "typing" }).catch(function () {}); }
+    showTyping();
+    typingTimer = setInterval(showTyping, 4000);
+    return aiP
       .then(function (txt) {
         if (txt) { plan = { text: txt, speak: { tg: txt, te: txt, en: txt }, intent: "ai", photo: false }; }
         prof.history.push({ role: "ananya", text: plan.text });
@@ -2401,10 +2406,11 @@
         return sleep(Math.min(2400, Math.max(700, 450 + plan.text.length * 14)));
       })
       .then(function () {
+        stopTyping();
         if (plan.photo) { return tgSendPhoto(token, chatId, plan.text, plan.photo); }
         return tgCall(token, "sendMessage", { chat_id: chatId, text: plan.text });
       })
-      .catch(function () {});
+      .catch(function () { stopTyping(); });
   }
 
   function tgLoop(token) {
@@ -2433,12 +2439,14 @@
         var chain = Promise.resolve();
         updates.forEach(function (u) {
           tg.offset = Math.max(tg.offset, (u.update_id || 0) + 1);
-          saveTgOffset();
           if (u.message) {
             chain = chain.then(function () { return tgHandleMessage(u.message, token); });
           }
         });
-        return chain;
+        /* Save the offset only after all replies are sent. If the tab is
+           closed or paused mid-reply, Telegram sends the message again
+           next time the page opens, instead of losing it. */
+        return chain.then(function () { saveTgOffset(); });
       })
       .catch(function () {
         if (!tg.running || tg.token !== token) { return null; }

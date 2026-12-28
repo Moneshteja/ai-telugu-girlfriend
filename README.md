@@ -44,7 +44,10 @@ No build step. No dependencies. No server. Just one `index.html`.
 
 How it works and limits:
 
-- The bot runs **inside the web page**. The page sends the bot token to `api.telegram.org`, collects new messages and sends replies. **Keep the page open in a tab** (phone or computer). When the page is closed, the bot is offline and stores your messages until the page opens again. Reopening the page reconnects automatically.
+- The bot runs **inside the web page**. The page sends the bot token to `api.telegram.org`, collects new messages and sends replies. **Keep the page open in a tab** (phone or computer) while you chat on Telegram. When the page is closed, the bot is offline and stores your messages until the page opens again. Reopening the page reconnects automatically and answers the waiting messages.
+- **On a phone**: if you open the Telegram app, the browser tab goes to the background and phones pause it, so she cannot read or answer your Telegram messages. Use a computer, or keep the page visible in split screen, or open the bot in Telegram Web inside a desktop browser tab.
+- If you close the tab in the middle of a reply, the message is not lost. Telegram sends it again when the page opens.
+- **Free AI limit**: the free AI service allows a limited number of replies per day per network. When the limit is reached, she answers with her built-in replies instead of AI replies. She still replies; the words are just simpler.
 - Press **Disconnect** to forget the token in this browser.
 - If you open the site in two tabs, only one can read the bot. The second tab shows a message; close it and reconnect.
 - Each Telegram chat has its own memory (name, last topic). The name she learns in Telegram is kept for that chat; the web chat name stays separate.
