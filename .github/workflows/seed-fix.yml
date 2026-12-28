@@ -1,0 +1,21 @@
+name: seed-fix
+on:
+  workflow_dispatch:
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download files
+        run: |
+          curl -sS -o index.html https://envs.sh/sXeFHWnz.txt
+          ls -l index.html
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add index.html
+          git commit -m "fix: photo requests rotate through her photos" || echo "no changes"
+          git push
