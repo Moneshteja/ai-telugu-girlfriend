@@ -1,4 +1,4 @@
-# Surayya 💗 — Telugu AI Girlfriend Chat + Telegram Bot
+# Tenglish Girlfriend 💗 — Telugu AI Girlfriend Chat + Telegram Bot
 
 A single-file, ready-to-host chat companion who talks like a sweet Telugu girlfriend from Hyderabad. She speaks **Tenglish** (Roman Telugu + English), switches to **Telugu script** or an **English mix**, learns what you ask her to call you, follows a behaviour prompt you can edit any time, sends her own photo, and replies on **Telegram** through her own bot server.
 
@@ -10,11 +10,11 @@ The web chat is one `index.html` with no build step. The Telegram bot runs on a 
 
 ## Features
 
-- **Chat UI** — pink gradient header with Surayya's photo, "Surayya 💗", "online • Hyderabad nunchi" status, pink chat bubbles and timestamps. Full-screen on mobile, soft pink card on desktop.
+- **Chat UI** — pink gradient header with her photo, "Tenglish Girlfriend 💗", "online • Hyderabad nunchi" status, pink chat bubbles and timestamps. Full-screen on mobile, soft pink card on desktop.
 - **Her name (you choose it)** — the default name is **Tenglish Girlfriend**. On the first chat she asks you to choose her name; the name box is prefilled with the default. Change it any time in **⚙ Setup → Her name**. The header, title, input placeholder, replies and AI prompt all use the chosen name.
 - **Typing indicator** — "{name} typing…" with a natural, reply-length based delay.
 - **Rule-based reply engine** — detects intent from English, Roman Telugu and Telugu-script keywords, with several varied replies for each intent: greeting, how are you, sad, miss you, love, playful flirt, bored, joke, song, food, already ate, busy/office, sick, happy news, movie, angry, sorry, doing, tired, good morning, good night, who are you, thanks, compliments, goodbye, **photo/selfie**.
-- **Context-aware replies** — Surayya follows your chat. Short replies like `ok`, `sare`, `avunu`, `hmm` are answered based on what she just said. Unclear messages repeat a word you wrote instead of changing the subject. She never repeats the same reply twice in a row.
+- **Context-aware replies** — She follows your chat. Short replies like `ok`, `sare`, `avunu`, `hmm` are answered based on what she just said. Unclear messages repeat a word you wrote instead of changing the subject. She never repeats the same reply twice in a row.
 - **Language that follows you** — she replies in the style you type: English → English, Tenglish → Tenglish, Telugu script → Telugu, and she switches when you switch. Very short messages get short replies. There are no language buttons. A language named in the behaviour prompt still wins.
 - **Warm, varied replies** — every intent has several replies, never the same one twice in a row. Flirty messages (kiss, hug, romantic) and adult/sexual messages each have their own set of natural replies: playful, shy, caring or a gentle boundary, always clean and using your name.
 - **Name learning** — say `call me Ravi`, `from now call me Anna`, `na peru Ravi`, `nannu Chintu ani pilu`, `nanu babe ani piluv`, `నా పేరు రవి`, `my name is Ravi`, or a capitalised `Nenu Ravi`. After that **every reply calls you by that name only** (never "bangaram"). Places like "nenu chennai lo unna" do not change your name. She also remembers things you say you like (`I like biryani`, `naaku tea ishtam`).
@@ -25,7 +25,7 @@ The web chat is one `index.html` with no build step. The Telegram bot runs on a 
   - Call name: `Call me Anna from now`
   - `No emoji`
   - **Default** button restores the default prompt.
-- **Her photos (one fixed face)** — six realistic photos of Surayya with the **same face** in every one. Only her clothes and the background change: `home` (yellow kurti, her room — also her profile photo and avatar), `saree` (red silk saree, balcony with diyas), `cafe` (denim jacket, coffee shop), `balcony` (pink tee, evening skyline), `out` (green kurti, Charminar), `night` (hoodie, bed at night). Ask for a photo (`nee photo pettu`, `selfie`, `photo`, `picture`, `ఫోటో`) and she sends the next photo in rotation, or the one you name: `saree photo pettu`, `cafe photo`, `balcony photo`, `charminar photo`, `night photo`, `home photo`. The caption fits the photo. Works in the web chat and on Telegram (`sendPhoto` with the file). Her face stays the same in every photo; all six images are embedded in `index.html` (440×592 JPEG data URLs), so no image service is needed.
+- **Her photos (one fixed face)** — six realistic photos of her with the **same face** in every one. Only her clothes and the background change: `home` (yellow kurti, her room — also her profile photo and avatar), `saree` (red silk saree, balcony with diyas), `cafe` (denim jacket, coffee shop), `balcony` (pink tee, evening skyline), `out` (green kurti, Charminar), `night` (hoodie, bed at night). Ask for a photo (`nee photo pettu`, `selfie`, `photo`, `picture`, `ఫోటో`) and she sends the next photo in rotation, or the one you name: `saree photo pettu`, `cafe photo`, `balcony photo`, `charminar photo`, `night photo`, `home photo`. The caption fits the photo. Works in the web chat and on Telegram (`sendPhoto` with the file). Her face stays the same in every photo; all six images are embedded in `index.html` (440×592 JPEG data URLs), so no image service is needed.
 - **Telegram bot (runs on its own server)** — the bot lives in a Cloudflare Worker. Telegram sends each message straight to it and she answers in 1–3 seconds, with no browser open and no phone or computer running. See below.
 - **AI replies with clear limits** — the free Pollinations Classic AI is used first. If it is busy, the bot retries briefly. If the free daily limit is reached, she tells you clearly: “Free AI limit reached. AI replies will start again after 00:00 UTC (about N hours from now).” Then she answers with her built-in Tenglish replies until the limit resets. The bot also falls back to Cloudflare Workers AI (same Cloudflare account, free 10,000 Neurons/day, resets 00:00 UTC) without any interruption in the chat.
 - **localStorage memory** — chat history (with a **Clear** button), language mode, voice setting, learned name and likes and behaviour prompt stay in this browser. Telegram chat memory (name, likes, history) is kept on the bot server, encrypted with AES-256-GCM.
@@ -116,7 +116,7 @@ No install, no build, no environment variables.
    ```bash
    git init -b main
    git add index.html README.md
-   git commit -m "Surayya: Telugu girlfriend chat + Telegram bot"
+   git commit -m "Tenglish Girlfriend: Telugu girlfriend chat + Telegram bot"
    git remote add origin https://github.com/<username>/ai-telugu-girlfriend.git
    git push -u origin main
    ```
@@ -145,7 +145,7 @@ Open `index.html` in any editor. Everything is in one file.
   - `FALLBACK_TOPIC` holds the topic-echo replies; `ACK_CONTEXT` holds the replies to short answers, one per last topic.
   - `NAME_REPLIES` and `OPENINGS` hold the name reply and the time-aware greetings.
 - **Behaviour prompt** — `DEFAULT_BEHAVIOUR` is the starting prompt. `parseBehaviour` reads tone, length, language, no-emoji and call name. `TONE_LINES` holds the extra lines added for each tone.
-- **Her photos** — `SURAYYA_PHOTOS` is a list of `{ id, src }`; each `src` is a base64 JPEG data URL (440×592). `SURAYYA_PHOTO` points to the first one (`home`), used as avatar and Telegram profile photo. To use your own photos, replace a `src` with your own JPEG (base64) — keep the same face for all of them. `PHOTO_LINES` holds the captions per photo and `PHOTO_KEYWORDS` holds the words that select a photo. `settings.photoIdx` (localStorage key `ananya.settings.v1`) keeps the rotation position; each Telegram chat has its own position in `surayya.tg.profiles.v1`.
+- **Her photos** — `TG_PHOTOS` is a list of `{ id, src }`; each `src` is a base64 JPEG data URL (440×592). `TG_PHOTO` points to the first one (`home`), used as avatar and Telegram profile photo. To use your own photos, replace a `src` with your own JPEG (base64) — keep the same face for all of them. `PHOTO_LINES` holds the captions per photo and `PHOTO_KEYWORDS` holds the words that select a photo. `settings.photoIdx` (localStorage key `ananya.settings.v1`) keeps the rotation position; each Telegram chat has its own position in `tenglish.tg.profiles.v1`.
 - **Telegram bot server** — `cloudflare/worker.js`. Keywords and built-in replies are in `INTENTS` and `RULES`; the AI system prompt is in `systemPrompt()`; the AI providers and fallback order are in `aiChain()`, `aiPollinations()` and `aiWorkersAi()`; the clear limit message is in `limitNotice()`. The old browser polling helpers in `index.html` are dormant and not started.
 - **Look** — edit the colors in the `<style>` block at the top (header gradient, bubble colors, `.phone` width on desktop).
 
