@@ -75,7 +75,7 @@ curl -X POST "https://api.telegram.org/bot<TOKEN>/setWebhook" \
 ### How it works and limits
 
 - Telegram sends each message to `POST /telegram`. The Worker checks the secret header, answers `200` at once, and sends the reply in the background.
-- **AI order**: (1) Pollinations Classic (`openai-fast`, free, no key, 100 replies/day per network, resets 00:00 UTC). (2) Cloudflare Workers AI (`@cf/google/gemma-4-26b-a4b-it`, free 10,000 Neurons/day, resets 00:00 UTC). The same system prompt and same last 16 messages go to both, so her tone and memory do not change if it switches.
+- **AI order**: (1) Pollinations Classic (`openai-fast`, free, no key, 100 replies/day per network, resets 00:00 UTC). (2) Cloudflare Workers AI (Llama 3.3 70B fast, then Llama 3.1 8B fast, then Mistral Small 3.1; free 10,000 Neurons/day, resets 00:00 UTC). The limit notice comes only when both AIs fail. The same system prompt and same last 16 messages go to both, so her tone and memory do not change if it switches.
 - **When the limit is reached**: she sends a clear warning with the reset time, for example `⚠️ Free AI limit reached. AI replies will start again after 00:00 UTC (about 11 hours from now). Until then I will answer with my simple replies.` After that she answers with her built-in Tenglish replies until the AI works again. If the AI is only busy (not out of limit), the warning says to try again in a minute.
 - **Photos**: photo requests send the bot's Telegram profile photo. Requests for a new dress, full body or another angle get an honest reply that she cannot generate new photos, and no photo.
 - **Memory**: each Telegram chat keeps its own name, likes and last 30 messages in Cloudflare KV, encrypted with AES-256-GCM. The token is never written to KV.

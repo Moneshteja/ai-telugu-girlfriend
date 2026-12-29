@@ -11,7 +11,7 @@
 const TG_API = "https://api.telegram.org/bot";
 const POLL_URL = "https://text.pollinations.ai/openai";
 const POLL_MODEL = "openai-fast";
-const WA_MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3-30b-a3b-instruct-2507"];
+const WA_MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
 const DEFAULT_HER_NAME = "Tenglish Girlfriend";
 const DEFAULT_BEHAVIOUR = "Normal tone. Be a sweet, caring Telugu girlfriend from Hyderabad. Keep replies friendly and natural like real chat. Follow my language. Use the name I tell you.";
 const ALLOWED_ORIGINS = ["https://moneshteja.github.io", "http://localhost:3000", "http://127.0.0.1:3000", "null"];
