@@ -1,0 +1,10 @@
+name = "tenglish-girlfriend-bot"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "TG_KV"
+id = "a6ee2dd04cbe455ba4ebe991a3b791d7"
