@@ -50,8 +50,8 @@ The bot runs on a **Cloudflare Worker** in the free plan. It works even when you
 |---|---|
 | `TELEGRAM_BOT_TOKEN` | Token from **@BotFather** (`123456:ABC…`). Stored as an encrypted Cloudflare Worker secret. |
 | `CLOUDFLARE_API_TOKEN` | Cloudflare API token used to deploy the Worker (Workers Scripts + Workers KV Storage edit permissions). Only used on your machine to deploy; not stored in the Worker. |
-| `TG_WEBHOOK_SECRET` | Random string. Telegram sends it in the `X-Telegram-Bot-Api-Secret-Token` header; the Worker rejects any request without it. |
-| `STATE_KEY` | Random string. Key for AES-256-GCM encryption of the KV memory (chat history, learned name, likes). |
+| `TG_WEBHOOK_SECRET` | Random string. Telegram sends it in the `X-Telegram-Bot-Api-Secret-Token` header; the Worker rejects any request without it. It is also the **bot sync key**: the web page sends it in the `X-Setup-Key` header to change her name and prompt (`POST /config`) and to point Telegram at the Worker (`POST /setup`). Without the correct key those calls get `403`. |
+| `STATE_KEY` | Random string. Key for AES-256-GCM encryption of the KV memory (chat history, learned name, likes). If it is not set, the Worker uses `TELEGRAM_BOT_TOKEN` as the key. Set `STATE_KEY` so that changing the bot token does not make old chat memory unreadable. If neither value is set, the bot still answers but does not save memory. |
 
 `TG_WEBHOOK_SECRET` and `STATE_KEY` are generated during deploy and saved as Worker secrets. You only provide `TELEGRAM_BOT_TOKEN` and `CLOUDFLARE_API_TOKEN`.
 
@@ -62,7 +62,9 @@ cd cloudflare
 npx wrangler deploy
 ```
 
-The Worker URL looks like `https://tenglish-girlfriend-bot.<your-subdomain>.workers.dev`. Put that URL in `WORKER_URL` inside `index.html` so her name and behaviour prompt from the web setup also go to the bot server.
+The Worker URL looks like `https://tenglish-girlfriend-bot.<your-subdomain>.workers.dev`. Put that URL in `WORKER_URL` inside `index.html` so her name and behaviour prompt from the web setup also go to the bot server. To change the bot setting from the page, also enter the sync key (`TG_WEBHOOK_SECRET`) in **⚙ Setup → Bot sync key**. The key is kept only in that browser tab and is cleared when the tab closes; without it, saving Setup changes the web chat only and the bot keeps its old name and tone.
+
+After changes to `worker.js`, run `npx wrangler deploy` again. The live bot keeps the old code until you deploy. If you change `TG_WEBHOOK_SECRET`, run the `setWebhook` command below again with the new value, and enter the new key in Setup.
 
 After deploy, point Telegram at the Worker:
 
@@ -79,8 +81,27 @@ curl -X POST "https://api.telegram.org/bot<TOKEN>/setWebhook" \
 - **When the limit is reached**: she sends a clear warning with the reset time, for example `⚠️ Free AI limit reached. AI replies will start again after 00:00 UTC (about 11 hours from now). Until then I will answer with my simple replies.` After that she answers with her built-in Tenglish replies until the AI works again. If the AI is only busy (not out of limit), the warning says to try again in a minute.
 - **Photos**: photo requests send the bot's Telegram profile photo. Requests for a new dress, full body or another angle get an honest reply that she cannot generate new photos, and no photo.
 - **Memory**: each Telegram chat keeps its own name, likes and last 30 messages in Cloudflare KV, encrypted with AES-256-GCM. The token is never written to KV.
-- **Her name and behaviour prompt**: **⚙ Setup** on the web page sends them to the server (`POST /config`), so both chats use the same name and tone. The default name is **Tenglish Girlfriend**.
+- **Her name and behaviour prompt**: **⚙ Setup → Bot sync key** lets the page change the bot's name and tone. Enter the same value as the Worker secret `TG_WEBHOOK_SECRET` there; the key is kept only in `sessionStorage` for that tab and is sent as `X-Setup-Key` with `POST /config`. The Worker compares it with `TG_WEBHOOK_SECRET` and answers `403` if it is missing or wrong. With the right key, both chats use the same name and tone. The default name is **Tenglish Girlfriend**.
 - **Commands**: `/start` (and any other command) counts as a hello.
+
+### Security and owner follow-up in Cloudflare
+
+What the code now does:
+
+- `POST /config` and `POST /setup` need the header `X-Setup-Key` equal to `TG_WEBHOOK_SECRET`; otherwise they return `403`. Because of this, a stranger cannot change her name or prompt, or move the webhook.
+- Cross-origin browser calls are allowed only from `https://moneshteja.github.io` and the local test addresses `http://localhost:3000` and `http://127.0.0.1:3000`. The old `"null"` origin was removed.
+- The hardcoded fallback encryption key was removed. The memory key is `STATE_KEY`, or `TELEGRAM_BOT_TOKEN` if `STATE_KEY` is missing. If both are missing, memory is not saved; the bot still replies.
+- Error messages to the browser are short and do not include stack traces. Errors are written only to the Worker log. Debug mode is off.
+- No bot token or other secret is stored in `index.html` or in the repository.
+
+Owner checklist (cannot be done from the repository):
+
+1. **Cloudflare Worker secrets** (Workers → tenglish-girlfriend-bot → Settings → Variables and Secrets): set `TELEGRAM_BOT_TOKEN`, `TG_WEBHOOK_SECRET` and `STATE_KEY`. Use a long random value for `TG_WEBHOOK_SECRET`. If `STATE_KEY` is new, old KV memory becomes unreadable; that is fine, new chats start fresh. If the old fallback key may have been used, rotate `TELEGRAM_BOT_TOKEN` in @BotFather and set a new `TG_WEBHOOK_SECRET`.
+2. **Deploy the Worker:** run `cd cloudflare && npx wrangler deploy` so the live bot gets this code. Then run the `setWebhook` command above again with the current token and secret.
+3. **Check the webhook:** open `https://api.telegram.org/bot<TOKEN>/getWebhookInfo` and confirm the URL uses `https://` and shows no `last_error_message`. Check the Worker's **KV** binding `TG_KV` and **AI** binding are still present.
+4. **Cloudflare account:** keep two-factor login on the Cloudflare account, and give the deploy API token only Workers Scripts and Workers KV Storage edit rights. Rotate that token if it was shared.
+5. **Web page:** after deploy, open the site, go to **⚙ Setup → Bot sync key**, paste the same `TG_WEBHOOK_SECRET`, press **Save key**, then save her name and prompt. Without this step the bot keeps its old name and tone.
+6. **Backups:** KV memory is encrypted at rest but has no automatic backup. If you need a copy, use Cloudflare's KV export or keep the settings in the page as the source.
 
 ### Why not WhatsApp?
 
