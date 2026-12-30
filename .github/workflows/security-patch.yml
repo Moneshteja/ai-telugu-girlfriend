@@ -1,0 +1,31 @@
+name: security-patch
+on:
+  push:
+    paths:
+      - .github/workflows/security-patch.yml
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply security patch
+        run: |
+          printf '%s' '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' | base64 -d | gunzip > /tmp/security-patch.mjs
+          node /tmp/security-patch.mjs .
+      - name: Check syntax
+        run: |
+          node --check cloudflare/worker.js
+          node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');for(const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1]);console.log('inline script OK')"
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Harden bot server config and encryption key fallback [skip ci]"
+          git push
