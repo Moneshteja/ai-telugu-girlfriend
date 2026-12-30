@@ -463,6 +463,15 @@
           <li>Her Telegram memory (your name, likes and chat history) is kept on the server and stays encrypted at rest.</li>
           <li>The bot token is stored only on the server as an encrypted secret. This page does not keep it.</li>
         </ol>
+        <div class="sheet-sec">
+          <h3>Bot sync key</h3>
+          <p>To change the bot's name and tone from this page, paste the setup key you set on the server (TG_WEBHOOK_SECRET). It is kept only in this tab and is cleared when the tab closes.</p>
+          <input id="setupKeyInput" type="password" maxlength="200" placeholder="Setup key" autocomplete="off" aria-label="Bot sync key">
+          <div class="row-btns">
+            <button id="setupKeySave" class="btn alt" type="button">Save key</button>
+            <span id="setupKeySaved" class="mini-note" aria-live="polite"></span>
+          </div>
+        </div>
         <p class="mini-note">Her name and behaviour prompt saved here are also sent to the bot server, so both chats use the same name and tone.</p>
         <p class="mini-note">The bot also has built-in Tenglish replies. When the free AI limit is reached, she tells you the wait time and answers with those simple replies until then.</p>
         <p class="mini-note">WhatsApp cannot be set up from this page. WhatsApp needs a Meta Business account and a server that stays online. Telegram works on its own server now, so Telegram is the best option.</p>
@@ -1558,6 +1567,9 @@
   var herNameSaveBtn = document.getElementById("herNameSave");
   var herNameDefaultBtn = document.getElementById("herNameDefault");
   var herNameSavedEl = document.getElementById("herNameSaved");
+  var setupKeyInputEl = document.getElementById("setupKeyInput");
+  var setupKeySaveBtn = document.getElementById("setupKeySave");
+  var setupKeySavedEl = document.getElementById("setupKeySaved");
   var sendBtn = document.getElementById("send");
 
   var settings = { voice: false, name: "", herName: "", nameChosen: false, likes: [], behaviour: DEFAULT_BEHAVIOUR, tgToken: "", tgBot: "", tgPhoto: "", photoIdx: 0 };
@@ -2168,13 +2180,28 @@
     return "⚠️ Free AI limit reached. AI replies will start again after 00:00 UTC (in about " + hours + " hour" + (hours === 1 ? "" : "s") + "). Until then I will answer with my simple replies.";
   }
 
+  /* Setup key (TG_WEBHOOK_SECRET) that lets this page change the bot config.
+     Kept only in sessionStorage, so it is cleared when the tab closes. */
+  var SETUP_KEY_STORE = "tenglish.setup.key";
+  function getSetupKey() {
+    try { return sessionStorage.getItem(SETUP_KEY_STORE) || ""; } catch (e) { return ""; }
+  }
+  function setSetupKey(value) {
+    try {
+      if (value) { sessionStorage.setItem(SETUP_KEY_STORE, value); }
+      else { sessionStorage.removeItem(SETUP_KEY_STORE); }
+    } catch (e) {}
+  }
+
   /* Send her name and behaviour prompt to the Telegram bot server, so both chats match. */
   function syncBotConfig(patch) {
     if (!WORKER_URL || !patch || typeof fetch !== "function") { return; }
+    var key = getSetupKey();
+    if (!key) { return; }
     try {
       fetch(WORKER_URL.replace(/\/+$/, "") + "/config", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Setup-Key": key },
         body: JSON.stringify(patch)
       }).catch(function () {});
     } catch (e) {}
@@ -2757,6 +2784,8 @@
   function openSheet() {
     if (!sheetBackdrop) { return; }
     if (herNameInputEl) { herNameInputEl.value = settings.herName || ""; }
+    if (setupKeyInputEl) { setupKeyInputEl.value = getSetupKey(); }
+    if (setupKeySavedEl) { setupKeySavedEl.textContent = ""; }
     if (herNameSavedEl) { herNameSavedEl.textContent = ""; }
     behaviourPromptEl.value = settings.behaviour || DEFAULT_BEHAVIOUR;
     promptSavedEl.textContent = "";
@@ -2805,30 +2834,44 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && sheetBackdrop && !sheetBackdrop.hidden) { closeSheet(); }
     });
+    function savedNote(okText) {
+      return getSetupKey() ? okText : okText + " (this browser only — add the bot sync key to update the bot)";
+    }
+    if (setupKeySaveBtn) {
+      setupKeySaveBtn.addEventListener("click", function () {
+        var k = setupKeyInputEl ? setupKeyInputEl.value.trim() : "";
+        setSetupKey(k);
+        if (setupKeyInputEl) { setupKeyInputEl.value = k; }
+        if (setupKeySavedEl) {
+          setupKeySavedEl.textContent = k ? "Key saved for this tab ✓" : "Key cleared";
+          setTimeout(function () { setupKeySavedEl.textContent = ""; }, 2200);
+        }
+      });
+    }
     herNameSaveBtn.addEventListener("click", function () {
       chooseHerName(herNameInputEl ? herNameInputEl.value : "");
       if (herNameSavedEl) {
-        herNameSavedEl.textContent = "Saved ✓";
-        setTimeout(function () { herNameSavedEl.textContent = ""; }, 1800);
+        herNameSavedEl.textContent = savedNote("Saved ✓");
+        setTimeout(function () { herNameSavedEl.textContent = ""; }, 2600);
       }
     });
     herNameDefaultBtn.addEventListener("click", function () {
       chooseHerName(DEFAULT_HER_NAME);
       if (herNameInputEl) { herNameInputEl.value = ""; }
       if (herNameSavedEl) {
-        herNameSavedEl.textContent = "Default saved ✓";
-        setTimeout(function () { herNameSavedEl.textContent = ""; }, 1800);
+        herNameSavedEl.textContent = savedNote("Default saved ✓");
+        setTimeout(function () { herNameSavedEl.textContent = ""; }, 2600);
       }
     });
     savePromptBtn.addEventListener("click", function () {
       saveBehaviourPrompt(behaviourPromptEl.value);
-      promptSavedEl.textContent = "Saved ✓";
-      setTimeout(function () { promptSavedEl.textContent = ""; }, 1800);
+      promptSavedEl.textContent = savedNote("Saved ✓");
+      setTimeout(function () { promptSavedEl.textContent = ""; }, 2600);
     });
     resetPromptBtn.addEventListener("click", function () {
       saveBehaviourPrompt(DEFAULT_BEHAVIOUR);
-      promptSavedEl.textContent = "Default saved ✓";
-      setTimeout(function () { promptSavedEl.textContent = ""; }, 1800);
+      promptSavedEl.textContent = savedNote("Default saved ✓");
+      setTimeout(function () { promptSavedEl.textContent = ""; }, 2600);
     });
     forgetNameBtn.addEventListener("click", function () {
       settings.name = "";

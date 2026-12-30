@@ -14,7 +14,7 @@ const POLL_MODEL = "openai-fast";
 const WA_MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
 const DEFAULT_HER_NAME = "Tenglish Girlfriend";
 const DEFAULT_BEHAVIOUR = "Normal tone. Be a sweet, caring Telugu girlfriend from Hyderabad. Keep replies friendly and natural like real chat. Follow my language. Use the name I tell you.";
-const ALLOWED_ORIGINS = ["https://moneshteja.github.io", "http://localhost:3000", "http://127.0.0.1:3000", "null"];
+const ALLOWED_ORIGINS = ["https://moneshteja.github.io", "http://localhost:3000", "http://127.0.0.1:3000"];
 
 /* ------------------------------------------------------------------ *
  *  Small helpers
@@ -87,16 +87,21 @@ function ub64(s) {
 }
 
 async function stateKey(env) {
-  const raw = env.STATE_KEY || env.TELEGRAM_BOT_TOKEN || "tenglish-state-fallback";
+  const raw = env.STATE_KEY || env.TELEGRAM_BOT_TOKEN;
+  if (!raw) { throw new Error("STATE_KEY is not set"); }
   const h = await crypto.subtle.digest("SHA-256", enc.encode(raw));
   return crypto.subtle.importKey("raw", h, "AES-GCM", false, ["encrypt", "decrypt"]);
 }
 
 async function kvPut(env, key, obj) {
-  const k = await stateKey(env);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, enc.encode(JSON.stringify(obj)));
-  await env.TG_KV.put(key, JSON.stringify({ v: 1, iv: b64(iv), ct: b64(ct) }));
+  try {
+    const k = await stateKey(env);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, enc.encode(JSON.stringify(obj)));
+    await env.TG_KV.put(key, JSON.stringify({ v: 1, iv: b64(iv), ct: b64(ct) }));
+  } catch (e) {
+    /* Without STATE_KEY the bot still answers; chat memory is just not saved. */
+  }
 }
 
 async function kvGet(env, key) {
@@ -671,6 +676,10 @@ export default {
     }
 
     if (url.pathname === "/config" && method === "POST") {
+      const key = request.headers.get("X-Setup-Key") || "";
+      if (!safeEqual(key, env.TG_WEBHOOK_SECRET || "")) {
+        return json({ ok: false, error: "forbidden" }, 403, cors);
+      }
       let body = null;
       try { body = await request.json(); } catch (e) { return json({ ok: false, error: "bad json" }, 400, cors); }
       const cfg = await getConfig(env);
